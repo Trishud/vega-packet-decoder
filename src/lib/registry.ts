@@ -1,11 +1,17 @@
-import { cleanHex, isLikelyHex } from "./bytes";
+import { cleanHex, crc16Kermit, isLikelyHex, readU16BE, hexToBytes } from "./bytes";
 import { decodeAis140 } from "./decoders/ais140";
 import { decodeBms } from "./decoders/bms";
+import { decodeConcoxV5 } from "./decoders/concoxv5";
 import { decodeGt06 } from "./decoders/gt06";
+import { decodeJimi } from "./decoders/jimi";
 import { decodeJt701 } from "./decoders/jt701";
 import { decodeJt709a } from "./decoders/jt709a";
+import { decodeJt808 } from "./decoders/jt808";
+import { decodeRuptela } from "./decoders/ruptela";
 import { decodeTeltonika } from "./decoders/teltonika";
-import type { DecodeOutcome, ProtocolId, ProtocolMeta, SamplePacket } from "./types";
+import { decodeWialonIps } from "./decoders/wialonips";
+export { SAMPLE_PACKETS } from "./samples";
+import type { DecodeOutcome, ProtocolId, ProtocolMeta } from "./types";
 
 export const PROTOCOLS: ProtocolMeta[] = [
   {
@@ -116,110 +122,142 @@ export const PROTOCOLS: ProtocolMeta[] = [
       pitch: "Connect JT808 / JT709A e-lock streams to any downstream webhook or ERP with TeleBridge.",
     },
   },
+  {
+    id: "jt808",
+    slug: "jt808-decoder",
+    name: "JT/T 808 (2013 / 2019)",
+    shortName: "JT808",
+    mode: "hex",
+    defaultPorts: "TCP 5150 / 8080",
+    tagline: "Decode 0x7E..0x7E JT/T 808-2013 & 2019 registration, auth, location (0x0200), TLV extras, XOR BCC & 0x8001 ACK.",
+    seoTitle: "JT808 Packet Decoder Online — JT/T 808-2013 & 2019 Frame Parser",
+    seoDescription: "Unescape and decode JT/T 808 hex frames (0x0100, 0x0102, 0x0200, 0x8001, 0x8300) locally in your browser with TLV extras, GPS coordinates, and XOR BCC validation.",
+    frameFormat: "7E [MSGID 2B] [PROPS 2B] [VER?] [BCD ID 6/10B] [SEQ 2B] [BODY...] [XOR] 7E",
+    checksumAlgo: "XOR BCC (unescaped)",
+    funnelTarget: {
+      label: "TeleBridge API",
+      url: "https://telebridge.trishud.com",
+      pitch: "Normalize JT808-2013/2019 GPS and dashcam streams into clean JSON webhooks with TeleBridge.",
+    },
+  },
+  {
+    id: "concoxv5",
+    slug: "concox-v5-decoder",
+    name: "Concox V5 (4G Extended)",
+    shortName: "Concox V5",
+    mode: "hex",
+    defaultPorts: "TCP 5023",
+    tagline: "Decode 4G Concox V5 frames (0xA0, 0xA1, 0xA4, 0x94, 0x15/0x21) with 4-byte LAC/CellID and CRC-ITU.",
+    seoTitle: "Concox V5 4G GPS Decoder Online — 0xA0 / 0xA4 / 0x94 Packet Parser",
+    seoDescription: "Parse Concox V5 4G extended GPS/LBS hex frames (0xA0, 0xA1, 0xA4, 0x94) locally in your browser with 4G Cell ID decoding and CRC-ITU check.",
+    frameFormat: "78 78 / 79 79 [LEN] [PROTO 0xA0/A4/94] [DATA...] [SERIAL 2B] [CRC-ITU 2B] 0D 0A",
+    checksumAlgo: "CRC-ITU (CRC-16/X-25)",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Deploying 4G Concox/Wanway fleets? Manage live tracking, ignition & relay alerts on VegaGPS.",
+    },
+  },
+  {
+    id: "ruptela",
+    slug: "ruptela-decoder",
+    name: "Ruptela (FM-Pro / Eco)",
+    shortName: "Ruptela",
+    mode: "hex",
+    defaultPorts: "TCP 5046",
+    tagline: "Decode Ruptela standard (0x01) & extended (0x44) AVL record frames with CRC-16/KERMIT and server ACK.",
+    seoTitle: "Ruptela Packet Decoder Online — FM-Pro / Eco CRC-16/KERMIT Parser",
+    seoDescription: "Decode Ruptela binary GPS frames (0x01, 0x44, 0x06, 0x0F) locally in your browser with CRC-16/KERMIT validation and 6-byte server ACK.",
+    frameFormat: "[LEN 2B] [CMD 1B] [LEFT 1B] [CNT 1B] [RECORDS...] [CRC-16/KERMIT 2B]",
+    checksumAlgo: "CRC-16/KERMIT",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Running Ruptela Eco/Pro cold-chain or CAN fleets? Stream directly into VegaGPS.",
+    },
+  },
+  {
+    id: "wialonips",
+    slug: "wialon-ips-decoder",
+    name: "Wialon IPS (v1.1 / v2.0)",
+    shortName: "Wialon IPS",
+    mode: "ascii",
+    defaultPorts: "TCP 20332",
+    tagline: "Parse #L#, #D#, #SD#, #P#, #B# & #M# ASCII packets with optional v2.0 CRC-16/IBM and server ACK.",
+    seoTitle: "Wialon IPS Packet Decoder Online — v1.1 & v2.0 ASCII Frame Parser",
+    seoDescription: "Decode Wialon IPS #L#, #D#, #SD#, #P# packets locally in your browser with DDM coordinate conversion, CRC-16/IBM check, and #AL#/#AD# ACKs.",
+    frameFormat: "#TYPE#field1;field2;...;[CRC-16/IBM]\\r\\n",
+    checksumAlgo: "CRC-16/IBM (v2.0 optional)",
+    funnelTarget: {
+      label: "TeleBridge API",
+      url: "https://telebridge.trishud.com",
+      pitch: "Bridge Wialon IPS feeds into modern REST/Kafka pipelines with TeleBridge.",
+    },
+  },
+  {
+    id: "jimi",
+    slug: "jimi-decoder",
+    name: "Jimi / Tracksolid (VL / LL / JC)",
+    shortName: "Jimi",
+    mode: "hex",
+    defaultPorts: "TCP 5023 / 5060",
+    tagline: "Decode Jimi VL/LL/JC frames including LBS + WiFi positioning (0x2C), alarms (0x27), battery (0x70) & CRC-ITU.",
+    seoTitle: "Jimi / Tracksolid Hex Decoder Online — VL103, LL01 & WiFi 0x2C Parser",
+    seoDescription: "Decode Jimi IoT / Tracksolid binary hex packets (0x01, 0x22, 0x27, 0x2C WiFi/LBS, 0x70) in your browser with CRC-ITU check and ACK generator.",
+    frameFormat: "78 78 / 79 79 [LEN] [PROTO] [DATA...] [SERIAL 2B] [CRC-ITU 2B] 0D 0A",
+    checksumAlgo: "CRC-ITU (CRC-16/X-25)",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Managing Jimi VL/LL asset trackers or dashcams? Monitor trips and alerts on VegaGPS.",
+    },
+  },
 ];
 
 export const PROTOCOL_BY_ID: Record<ProtocolId, ProtocolMeta> = Object.fromEntries(
   PROTOCOLS.map((p) => [p.id, p]),
 ) as Record<ProtocolId, ProtocolMeta>;
 
-export const SAMPLE_PACKETS: SamplePacket[] = [
-  {
-    id: "ais140-pvt",
-    label: "AIS-140 PVT",
-    protocol: "ais140",
-    input: "$PVT,DEMO,V1.1.1,NR,01,L,860000000000001,0000,1,15082026,055043,22.817493,N,88.246110,E,42.5,142.42,14,3.6,1.3,0.6,AIRTEL,1,1,12.5,3.9,0,C,24,404,31,107B,FEA7,0,0,0,0,0000,00,12345,0,0,0,0,0,0,0,0,0*3B",
-    description: "Sample Indian AIS-140 normal location packet (Kolkata area)",
-  },
-  {
-    id: "ais140-lgn",
-    label: "AIS-140 Login",
-    protocol: "ais140",
-    input: "$LGN,DEMO,0000,860000000000001,2.1.7,AIS140,19.0286255,N,72.8880692,E*02",
-    description: "Sample AIS-140 login frame (Mumbai coordinates)",
-  },
-  {
-    id: "gt06-login",
-    label: "GT06 Login",
-    protocol: "gt06",
-    input: "78780d0103551721017896990f45f68d0d0a",
-    description: "Standard 0x7878 Type A login packet (0x01) with valid CRC-ITU",
-  },
-  {
-    id: "gt06-loc",
-    label: "GT06 Location",
-    protocol: "gt06",
-    input: "787826221a080f053228cf025903b00964b04a2e1541019533536700a79c0100000013544007b317b60d0a",
-    description: "GT06 GPS/LBS2 packet (0x22) with coordinates, speed & MCC/MNC",
-  },
-  {
-    id: "gt06-hb",
-    label: "GT06 Heartbeat",
-    protocol: "gt06",
-    input: "78780a13440604000204279e800d0a",
-    description: "GT06 status heartbeat (0x13) with battery & GSM signal",
-  },
-  {
-    id: "telto-imei",
-    label: "Teltonika IMEI",
-    protocol: "teltonika",
-    input: "000f333536333037303432343431303133",
-    description: "Teltonika 15-digit ASCII IMEI TCP handshake",
-  },
-  {
-    id: "telto-c8",
-    label: "Teltonika Codec 8",
-    protocol: "teltonika",
-    input: "000000000000003608010000016b40d8ea30010000000000000000000000000000000105021503010101425e0f01f10000601a014e0000000000000000010000c7cf",
-    description: "Teltonika Codec 8 AVL record with IO parameters & CRC-16/IBM",
-  },
-  {
-    id: "bms-daly-soc",
-    label: "Daly BMS SoC",
-    protocol: "bms",
-    input: "A50190080214021475940352C8",
-    description: "Daly 0x90 pack voltage (53.2V), current (+10.0A), SoC (85.0%)",
-  },
-  {
-    id: "bms-jbd-cells",
-    label: "JBD Cell Voltages",
-    protocol: "bms",
-    input: "DD0400080D160D190D150D1AFF6677",
-    description: "JBD v1.2 0x04 frame with 4 lithium cell voltages (mV)",
-  },
-  {
-    id: "jt701-ascii",
-    label: "JT701 ASCII",
-    protocol: "jt701",
-    input: "(8010101998,P01,V1)",
-    description: "Jointech JT701 ASCII device handshake message",
-  },
-  {
-    id: "jt709a-hb",
-    label: "JT709A Heartbeat",
-    protocol: "jt709a",
-    input: "7E00020000012345678901007D02F47E",
-    description: "JT709A / JT808 heartbeat with 0x7D02 escaped sequence",
-  },
-];
-
 export function detectProtocol(rawInput: string): ProtocolId | null {
   const trimmed = rawInput.trim();
   if (!trimmed) return null;
 
   if (trimmed.startsWith("$")) return "ais140";
+  if (/^#[A-Z]{1,3}#/.test(trimmed)) return "wialonips";
   if (trimmed.startsWith("(") && trimmed.endsWith(")")) return "jt701";
   if (/^[0-9a-fA-F]{1,8}#[0-9a-fA-F\s]+$/.test(trimmed)) return "bms";
 
   if (!isLikelyHex(trimmed)) return null;
   const h = cleanHex(trimmed).toUpperCase();
 
-  if (h.startsWith("7878") || h.startsWith("7979")) return "gt06";
+  if (h.startsWith("7878") || h.startsWith("7979")) {
+    const protoByte = h.startsWith("7979") ? h.slice(8, 10) : h.slice(6, 8);
+    if (["A0", "A1", "A4"].includes(protoByte)) return "concoxv5";
+    if (["2C", "27", "32", "33", "70", "F1"].includes(protoByte)) return "jimi";
+    return "gt06";
+  }
   if (h.startsWith("00000000")) return "teltonika";
   if (/^000[A-F]/.test(h) && h.length === 4 + parseInt(h.slice(0, 4), 16) * 2) return "teltonika";
   if (h.startsWith("A5") && h.length === 26 && h.slice(6, 8) === "08") return "bms";
   if (h.startsWith("DD") && h.endsWith("77")) return "bms";
-  if (h.startsWith("7E") && h.endsWith("7E")) return "jt709a";
+  if (h.startsWith("7E") && h.endsWith("7E")) {
+    const msgId = h.slice(2, 6);
+    if (["0100", "0102", "0200", "0704", "8001", "8100", "8103", "8300"].includes(msgId)) return "jt808";
+    return "jt709a";
+  }
   if (h.startsWith("24") && h.endsWith("29")) return "jt701";
+
+  // Ruptela: [LEN 2B][CMD][PAYLOAD][CRC-16/KERMIT 2B]
+  if (h.length >= 12) {
+    try {
+      const b = hexToBytes(h);
+      if (b.length === readU16BE(b, 0) + 4 && crc16Kermit(b, 2, b.length - 2) === readU16BE(b, b.length - 2)) {
+        return "ruptela";
+      }
+    } catch {
+      // ignore invalid hex fallback
+    }
+  }
 
   return null;
 }
@@ -241,8 +279,18 @@ export function decodePacket(rawInput: string, forcedProtocol?: ProtocolId | "au
       return decodeAis140(trimmed);
     case "gt06":
       return decodeGt06(trimmed);
+    case "concoxv5":
+      return decodeConcoxV5(trimmed);
+    case "jimi":
+      return decodeJimi(trimmed);
     case "teltonika":
       return decodeTeltonika(trimmed);
+    case "ruptela":
+      return decodeRuptela(trimmed);
+    case "wialonips":
+      return decodeWialonIps(trimmed);
+    case "jt808":
+      return decodeJt808(trimmed);
     case "bms":
       return decodeBms(trimmed);
     case "jt701":

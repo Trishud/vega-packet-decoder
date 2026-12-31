@@ -118,6 +118,15 @@ export function decodeBinaryTimestamp(b: Uint8Array, off: number): string | null
   return `20${pad(yy)}-${pad(mm)}-${pad(dd)}T${pad(hh)}:${pad(mi)}:${pad(ss)}Z`;
 }
 
+/** Ruptela CRC-16/KERMIT (reflected poly 0x8408, init 0x0000, xorout 0x0000). */
+export function crc16Kermit(data: Uint8Array, start = 0, end = data.length): number {
+  let crc = 0x0000;
+  for (let i = start; i < end; i++) {
+    crc = ((crc >>> 8) ^ CRC_ITU_TABLE[(crc ^ data[i]) & 0xff]) & 0xffff;
+  }
+  return crc & 0xffff;
+}
+
 /** GT06 / Concox / Jimi CRC-ITU (CRC-16/X-25, reflected 0x8408, init 0xFFFF, xorout 0xFFFF). */
 const CRC_ITU_TABLE = (() => {
   const table = new Uint16Array(256);

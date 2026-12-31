@@ -2,6 +2,7 @@ import {
   asciiToBytes,
   crc16IBM,
   crc16ITU,
+  crc16Kermit,
   crc16Modbus,
   hex2,
   hex4,
@@ -14,6 +15,7 @@ import {
 export type ChecksumAlgoId =
   | "crc16_itu"
   | "crc16_ibm"
+  | "crc16_kermit"
   | "crc16_modbus"
   | "xor_bcc"
   | "nmea_xor"
@@ -78,6 +80,22 @@ export const MINI_TOOLS: ToolMeta[] = [
     seoTitle: "GPS Coordinate Format Converter — DD, NMEA DDM, DMS, GT06 & Teltonika",
     seoDescription: "Convert coordinates between Decimal Degrees, NMEA DDMM.MMMM, DMS, GT06 int32, and Teltonika int32 formats, plus Haversine distance.",
   },
+  {
+    slug: "jt808-escape",
+    name: "JT808 0x7E / 0x7D Escaper",
+    shortName: "JT808 Escape",
+    tagline: "Escape or unescape JT808 / JT709A byte sequences (0x7D 0x01 ↔ 0x7D, 0x7D 0x02 ↔ 0x7E) and verify XOR BCC.",
+    seoTitle: "JT808 0x7E / 0x7D Byte Escaper & Unescaper Online",
+    seoDescription: "Escape and unescape JT/T 808 and JT709A 0x7E/0x7D byte stuffing sequences locally in your browser with replacement diff table and XOR BCC validation.",
+  },
+  {
+    slug: "command-builder",
+    name: "Downlink Command Builder",
+    shortName: "Cmd Builder",
+    tagline: "Build copy-paste TCP server commands with valid CRCs for GT06/Concox (0x80), Teltonika Codec 12 & JT808 (0x8300).",
+    seoTitle: "GPS Downlink Command Builder — GT06 0x80, Teltonika Codec 12 & JT808 0x8300",
+    seoDescription: "Generate valid hex server commands for GT06 relay cut/status, Teltonika Codec 12 GPRS commands, and JT808 0x8300 text messages locally in your browser.",
+  },
 ];
 
 export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok: true; byteCount: number; rows: ChecksumRow[] } | { ok: false; error: string } {
@@ -100,6 +118,7 @@ export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok:
 
   const itu = crc16ITU(bytes);
   const ibm = crc16IBM(bytes);
+  const kermit = crc16Kermit(bytes);
   const modbus = crc16Modbus(bytes);
   const xor = xorChecksum(bytes);
   const s8 = sum8(bytes);
@@ -109,8 +128,9 @@ export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok:
     ok: true,
     byteCount: bytes.length,
     rows: [
-      { id: "crc16_itu", name: "CRC-ITU (X.25)", usedBy: "GT06, Concox, Jimi", value: `0x${hex4(itu)}`, note: "Pass bytes from length through serial (exclude 7878/7979 & 0D0A)." },
-      { id: "crc16_ibm", name: "CRC-16 / IBM", usedBy: "Teltonika Codec 8/8E/12", value: `0x${hex4(ibm)}`, note: "Padded to 4 bytes BE; pass data field starting at Codec ID." },
+      { id: "crc16_itu", name: "CRC-ITU (X.25)", usedBy: "GT06, Concox V5, Jimi", value: `0x${hex4(itu)}`, note: "Pass bytes from length through serial (exclude 7878/7979 & 0D0A)." },
+      { id: "crc16_ibm", name: "CRC-16 / IBM", usedBy: "Teltonika Codec 8/8E/12, Wialon IPS", value: `0x${hex4(ibm)}`, note: "Padded to 4 bytes BE; pass data field starting at Codec ID." },
+      { id: "crc16_kermit", name: "CRC-16 / KERMIT", usedBy: "Ruptela FM-Pro / Eco", value: `0x${hex4(kermit)}`, note: "Reflected poly 0x8408, init 0x0000; pass CMD + payload." },
       { id: "crc16_modbus", name: "CRC-16 / Modbus", usedBy: "JBD CAN 2.0B, RS-485", value: `0x${hex4(modbus)}`, note: "Poly 0xA001, init 0xFFFF. Little-endian variant: 0x" + hex2(modbus & 0xff) + hex2(modbus >> 8) },
       { id: "xor_bcc", name: "XOR BCC (8-bit)", usedBy: "JT808, JT709A, NMEA/AIS-140", value: `0x${hex2(xor)}`, note: mode === "ascii" ? `AIS-140 / NMEA suffix: *${hex2(xor)}` : "Computed over unescaped inner frame." },
       { id: "sum8", name: "8-bit Additive Sum", usedBy: "Daly Smart BMS (0xA5)", value: `0x${hex2(s8)}`, note: "Sum of bytes 0..11 mod 256." },

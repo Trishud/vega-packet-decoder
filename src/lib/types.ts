@@ -1,7 +1,12 @@
 export type ProtocolId =
   | "ais140"
   | "gt06"
+  | "concoxv5"
+  | "jimi"
   | "teltonika"
+  | "ruptela"
+  | "wialonips"
+  | "jt808"
   | "bms"
   | "jt701"
   | "jt709a";

@@ -1,4 +1,4 @@
-import { bytesToHex, hexToBytes, readU16BE, readU32BE } from "../bytes";
+import { bytesToHex, crc16Kermit, hexToBytes, readU16BE, readU32BE } from "../bytes";
 import { decodePacket } from "../registry";
 import type { ProtocolId } from "../types";
 
@@ -89,6 +89,15 @@ export function splitTcpHexStream(rawInput: string): { ok: true; frames: SplitFr
         hint = "jt701";
       }
     }
+    // Ruptela ([LEN 2B][CMD][PAYLOAD][CRC-16/KERMIT 2B])
+    else if (i + 6 <= b.length) {
+      const rLen = readU16BE(b, i);
+      const total = rLen + 4;
+      if (rLen >= 2 && rLen <= 2048 && i + total <= b.length && crc16Kermit(b, i + 2, i + total - 2) === readU16BE(b, i + total - 2)) {
+        end = i + total;
+        hint = "ruptela";
+      }
+    }
 
     if (end === -1) {
       i++;
@@ -97,7 +106,10 @@ export function splitTcpHexStream(rawInput: string): { ok: true; frames: SplitFr
 
     const slice = b.slice(i, end);
     const hex = bytesToHex(slice, "");
-    const decoded = hint === "unknown" ? decodePacket(hex) : decodePacket(hex, hint);
+    const decoded =
+      hint === "unknown" || hint === "gt06" || hint === "jt709a"
+        ? decodePacket(hex)
+        : decodePacket(hex, hint);
     frames.push({
       index: frames.length + 1,
       protocol: decoded.ok ? decoded.packet.protocol : hint,

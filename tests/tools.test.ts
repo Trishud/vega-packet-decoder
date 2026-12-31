@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { buildGt06Ack, buildJt808Ack, buildTeltonikaAck, buildWialonAck } from "../src/lib/tools/ack";
 import { computeAllChecksums } from "../src/lib/tools/checksum";
+import { buildGt06Command, buildJt808TextCommand, buildTeltonikaCodec12 } from "../src/lib/tools/commandBuilder";
 import { convertCoords, haversineKmAndBearing } from "../src/lib/tools/coords";
 import { inspectHexBytes } from "../src/lib/tools/inspector";
+import { runJt808Escape } from "../src/lib/tools/jt808Escape";
 import { splitTcpHexStream } from "../src/lib/tools/splitter";
+import { decodePacket } from "../src/lib/registry";
 
 describe("mini-tools", () => {
   it("computes checksums for hex and ASCII inputs", () => {
@@ -48,5 +51,50 @@ describe("mini-tools", () => {
     const d = haversineKmAndBearing(28.613939, 77.209021, 19.07609, 72.877426);
     expect(d.distanceKm).toBeGreaterThan(1100);
     expect(d.distanceKm).toBeLessThan(1200);
+  });
+
+  it("escapes/unescapes JT808 frames and checks BCC", () => {
+    const unesc = runJt808Escape("7E 00 02 00 00 01 23 45 67 89 01 00 7D 02 F4 7E", "unescape", true);
+    expect(unesc.ok).toBe(true);
+    if (unesc.ok) {
+      expect(unesc.replacements.length).toBe(1);
+      expect(unesc.outputHex).toContain("00 7E F4");
+      const esc = runJt808Escape(unesc.outputHex, "escape", true);
+      expect(esc.ok).toBe(true);
+      if (esc.ok) expect(esc.outputHex).toContain("00 7D 02 F4");
+    }
+  });
+
+  it("builds valid downlink commands that decode back cleanly", () => {
+    const gt = buildGt06Command("RELAY,1#", 7);
+    const gtDec = decodePacket(gt.hex, "gt06");
+    expect(gtDec.ok).toBe(true);
+    if (gtDec.ok) expect(gtDec.packet.checksum?.valid).toBe(true);
+
+    const telto = buildTeltonikaCodec12("getinfo");
+    const teltoDec = decodePacket(telto.hex, "teltonika");
+    expect(teltoDec.ok).toBe(true);
+    if (teltoDec.ok) expect(teltoDec.packet.checksum?.valid).toBe(true);
+
+    const jt = buildJt808TextCommand("012345678901", "PING", 3);
+    const jtDec = decodePacket(jt.hex, "jt808");
+    expect(jtDec.ok).toBe(true);
+    if (jtDec.ok) {
+      expect(jtDec.packet.checksum?.valid).toBe(true);
+      expect(jtDec.packet.packetType).toBe("text_info_dispatch");
+    }
+  });
+
+  it("splits mixed GT06 + Ruptela + JT808 TCP streams", () => {
+    const stream =
+      "78780d0103551721017896990f45f68d0d0a" +
+      "001E0100016A80076800002B7036740B5EC7C4008C69780D003E09050000000037DE" +
+      "7E020000280138001234560005000000000000000301B49D33049A1DBD00D8021C00B426081510203001040000303930011C31010C147E";
+    const split = splitTcpHexStream(stream);
+    expect(split.ok).toBe(true);
+    if (split.ok) {
+      expect(split.frames.map((f) => f.protocol)).toEqual(["gt06", "ruptela", "jt808"]);
+      expect(split.frames.every((f) => f.checksumValid)).toBe(true);
+    }
   });
 });

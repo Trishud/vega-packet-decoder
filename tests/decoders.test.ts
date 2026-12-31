@@ -113,6 +113,53 @@ describe("protocol auto-detection and decoders", () => {
     }
   });
 
+  it("decodes Phase 2 protocols (JT808, Concox V5, Ruptela, Wialon IPS, Jimi)", () => {
+    const jt808 = decodePacket("7E020000280138001234560005000000000000000301B49D33049A1DBD00D8021C00B426081510203001040000303930011C31010C147E");
+    expect(jt808.ok).toBe(true);
+    if (jt808.ok) {
+      expect(jt808.packet.protocol).toBe("jt808");
+      expect(jt808.packet.checksum?.valid).toBe(true);
+      expect(jt808.packet.location?.lat).toBeCloseTo(28.613939, 5);
+      expect(jt808.packet.location?.satellites).toBe(12);
+      expect(jt808.packet.expectedAck?.hex?.startsWith("7E 80 01")).toBe(true);
+    }
+
+    const v5 = decodePacket("787825A01A080F061E2DCB026BF9EB097AFCA32D145F01941F0000107B00FEA7120100000007B3E40D0A");
+    expect(v5.ok).toBe(true);
+    if (v5.ok) {
+      expect(v5.packet.protocol).toBe("concoxv5");
+      expect(v5.packet.checksum?.valid).toBe(true);
+      expect(v5.packet.location?.lat).toBeCloseTo(22.572646, 4);
+      expect(v5.packet.fields.some((f) => f.key === "cellId")).toBe(true);
+    }
+
+    const rup = decodePacket("001E0100016A80076800002B7036740B5EC7C4008C69780D003E09050000000037DE");
+    expect(rup.ok).toBe(true);
+    if (rup.ok) {
+      expect(rup.packet.protocol).toBe("ruptela");
+      expect(rup.packet.checksum?.valid).toBe(true);
+      expect(rup.packet.location?.lat).toBeCloseTo(19.07609, 5);
+      expect(rup.packet.expectedAck?.hex).toBeDefined();
+    }
+
+    const wialon = decodePacket("#D#150826;063045;2234.3588;N;08821.8337;E;48;120;14;11;0.9;1;0;12.4;;temp:2:26.5;0715");
+    expect(wialon.ok).toBe(true);
+    if (wialon.ok) {
+      expect(wialon.packet.protocol).toBe("wialonips");
+      expect(wialon.packet.checksum?.valid).toBe(true);
+      expect(wialon.packet.location?.lat).toBeCloseTo(22.572647, 4);
+      expect(wialon.packet.expectedAck?.ascii).toContain("#AD#1");
+    }
+
+    const jimi = decodePacket("78782A2C1A080F070F0A01942D02107B01234548107C0123495102AABBCC11223340DDEEFF4455664B00034EA60D0A");
+    expect(jimi.ok).toBe(true);
+    if (jimi.ok) {
+      expect(jimi.packet.protocol).toBe("jimi");
+      expect(jimi.packet.checksum?.valid).toBe(true);
+      expect(jimi.packet.fields.filter((f) => f.key.startsWith("wifi_")).length).toBe(2);
+    }
+  });
+
   it("ensures all bundled SAMPLE_PACKETS decode cleanly", () => {
     for (const s of SAMPLE_PACKETS) {
       const res = decodePacket(s.input, s.protocol);
