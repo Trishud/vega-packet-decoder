@@ -1,9 +1,36 @@
 {
   "name": "vega-packet-decoder",
+  "description": "100% local GPS, AIS-140, Cargo E-Lock & EV BMS packet decoder CLI (16 protocols) and web workbench by Trishud Enterprises.",
   "type": "module",
   "version": "0.1.0",
   "private": false,
   "license": "MIT",
+  "author": "Indu Mahto <admin@trishud.com> (https://trishud.com)",
+  "homepage": "https://decoder.vegagps.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Trishud/vega-packet-decoder.git"
+  },
+  "keywords": [
+    "gps",
+    "telematics",
+    "ais-140",
+    "gt06",
+    "teltonika",
+    "jt808",
+    "ruptela",
+    "wialon",
+    "bms",
+    "daly",
+    "jbd",
+    "packet-decoder",
+    "cli"
+  ],
+  "files": [
+    "dist-cli/vega-decode.mjs",
+    "README.md",
+    "LICENSE"
+  ],
   "bin": {
     "vega-decode": "./dist-cli/vega-decode.mjs"
   },
@@ -14,6 +41,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "build:cli": "node scripts/build-cli.mjs",
+    "prepublishOnly": "npm test && npm run build:cli",
     "preview": "astro preview",
     "typecheck": "astro check",
     "test": "vitest run",
