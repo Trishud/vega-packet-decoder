@@ -1,4 +1,8 @@
-# Worklog — trishud-packet-decoder
+# Worklog — vega-packet-decoder
+
+## 2026-12-31 — Repo Rename & Custom Vega SVG Logo Mark
+- **What:** Renamed GitHub repository `Trishud/trishud-packet-decoder` → `Trishud/vega-packet-decoder` (updated local `origin` remote and `package.json` name) and replaced the text `0x` mark with a custom Vega bracket-V SVG logo mark in `public/favicon.svg` and `Layout.astro`.
+- **Verification:** `npm test` (14/14), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (19 pages), live `1366×768` check & screenshot on `decoder.trishud.com`.
 
 ## 2026-12-31 — Rebrand to Vega Packet Decoder
 - **What:** Updated header brand, homepage title/H1, `og:site_name`, footer attribution, SEO title suffixes (`| Vega Packet Decoder`), tool back-link chip, CSS comment, README heading, and GitHub repo description to **Vega Packet Decoder** while keeping `decoder.trishud.com`, `Trishud/trishud-packet-decoder`, and Trishud Enterprises (`Indu Mahto`, `admin@trishud.com`) unchanged.

@@ -1,5 +1,5 @@
 {
-  "name": "trishud-packet-decoder",
+  "name": "vega-packet-decoder",
   "type": "module",
   "version": "0.1.0",
   "private": false,
