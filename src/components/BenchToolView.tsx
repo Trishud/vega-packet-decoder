@@ -34,7 +34,17 @@ export function BenchToolView() {
     const res = decodePacket(raw);
     if (!res.ok) return;
     const p = res.packet;
-    if (p.bms) setLatestBms(p.bms);
+    if (p.bms) {
+      setLatestBms((prev) => ({
+        ...prev,
+        ...p.bms,
+        cellsMv: p.bms!.cellsMv.length > 0 ? p.bms!.cellsMv : prev?.cellsMv ?? [],
+        cellMinMv: p.bms!.cellsMv.length > 0 ? p.bms!.cellMinMv : prev?.cellMinMv,
+        cellMaxMv: p.bms!.cellsMv.length > 0 ? p.bms!.cellMaxMv : prev?.cellMaxMv,
+        cellDiffMv: p.bms!.cellsMv.length > 0 ? p.bms!.cellDiffMv : prev?.cellDiffMv,
+        tempsC: p.bms!.tempsC.length > 0 ? p.bms!.tempsC : prev?.tempsC ?? [],
+      }));
+    }
     const id = ++counterRef.current;
     const time = new Date().toLocaleTimeString("en-GB", { hour12: false });
     setRows((prev) => [{ id, time, packet: p, raw }, ...prev].slice(0, 100));
