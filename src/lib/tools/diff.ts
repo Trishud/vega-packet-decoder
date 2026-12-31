@@ -6,6 +6,10 @@ export interface ByteDiffCell {
   index: number;
   aHex: string | null;
   bHex: string | null;
+  aVal: number | null;
+  bVal: number | null;
+  xorMask: number;
+  flippedBits: number[];
   status: "same" | "changed" | "added" | "removed";
   fieldLabel?: string;
 }
@@ -80,11 +84,22 @@ export function diffPackets(rawA: string, rawB: string): PacketDiffResult | { ok
       if (a === null) status = "added";
       else if (b === null) status = "removed";
       else if (a !== b) status = "changed";
+      const xorMask = a !== null && b !== null ? a ^ b : 0;
+      const flippedBits: number[] = [];
+      if (xorMask !== 0) {
+        for (let bit = 7; bit >= 0; bit--) {
+          if ((xorMask & (1 << bit)) !== 0) flippedBits.push(bit);
+        }
+      }
       if (status !== "same") changedByteCount++;
       byteDiffs.push({
         index: i,
         aHex: a === null ? null : hex2(a),
         bHex: b === null ? null : hex2(b),
+        aVal: a,
+        bVal: b,
+        xorMask,
+        flippedBits,
         status,
         fieldLabel: fieldAt(packetA, i) ?? fieldAt(packetB, i),
       });

@@ -100,9 +100,17 @@ export const MINI_TOOLS: ToolMeta[] = [
     slug: "diff",
     name: "Packet Diff / Compare",
     shortName: "Diff",
-    tagline: "Compare two hex or ASCII packets byte-by-byte and field-by-field to spot IO flags, alarm bits, and firmware deltas.",
+    tagline: "Compare two hex or ASCII packets byte-by-byte, bit-by-bit, and field-by-field to spot IO flags and firmware deltas.",
     seoTitle: "GPS Packet Diff Tool Online — Compare Hex Frames & Decoded Fields",
-    seoDescription: "Compare two GT06, Teltonika, AIS-140, JT808, or BMS packets side-by-side in your browser with byte-level and field-level delta highlighting.",
+    seoDescription: "Compare two GT06, Teltonika, AIS-140, JT808, or BMS packets side-by-side in your browser with byte-level, bit-level, and field-level deltas.",
+  },
+  {
+    slug: "log-analyzer",
+    name: "Bulk Log Analyzer & Route Replay",
+    shortName: "Log Analyzer",
+    tagline: "Parse .log/.txt Traccar or tcpdump dumps off the main thread in a Web Worker with CRC stats, anomaly checks, CSV/JSON export & map replay.",
+    seoTitle: "GPS Bulk Log Analyzer & Route Replay — Offline Web Worker Tool",
+    seoDescription: "Drag-and-drop multi-protocol GPS logs to decode thousands of frames in a browser Web Worker with CRC stats, GPS jump detection, CSV export, and Leaflet route replay.",
   },
 ];
 

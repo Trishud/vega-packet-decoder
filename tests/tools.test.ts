@@ -4,6 +4,7 @@ import { computeAllChecksums } from "../src/lib/tools/checksum";
 import { buildGt06Command, buildJt808TextCommand, buildTeltonikaCodec12 } from "../src/lib/tools/commandBuilder";
 import { convertCoords, haversineKmAndBearing } from "../src/lib/tools/coords";
 import { diffPackets } from "../src/lib/tools/diff";
+import { analyzeLogText, recordsToCsv } from "../src/lib/tools/logAnalyzer";
 import { inspectHexBytes } from "../src/lib/tools/inspector";
 import { runJt808Escape } from "../src/lib/tools/jt808Escape";
 import { splitTcpHexStream } from "../src/lib/tools/splitter";
@@ -109,6 +110,24 @@ describe("mini-tools", () => {
       expect(res.mode).toBe("hex");
       expect(res.changedByteCount).toBeGreaterThan(0);
       expect(res.fieldDiffs.some((f) => f.key === "voltageLevel" && f.status === "changed")).toBe(true);
+      const changed = res.byteDiffs.filter((c) => c.status === "changed");
+      expect(changed.length).toBeGreaterThan(0);
+      expect(changed.every((c) => c.flippedBits.length > 0)).toBe(true);
     }
+  });
+
+  it("analyzes mixed multi-protocol logs and exports CSV", () => {
+    const sample = [
+      "2026-08-15 05:50:43 INFO 78780d0103551721017896990f45f68d0d0a",
+      "2026-08-15 05:51:00 INFO $PVT,DEMO,V1.1.1,NR,01,L,860000000000001,0000,1,15082026,055043,22.817493,N,88.246110,E,42.5,142.42,14,3.6,1.3,0.6,AIRTEL,1,1,12.5,3.9,0,C,24,404,31,107B,FEA7,0,0,0,0,0000,00,12345,0,0,0,0,0,0,0,0,0*3B",
+      "2026-08-15 05:52:00 INFO 001E0100016A80076800002B7036740B5EC7C4008C69780D003E09050000000037DE",
+      "2026-08-15 05:53:00 INFO #D#150826;063045;2234.3588;N;08821.8337;E;48;120;14;11;0.9;1;0;12.4;;temp:2:26.5;0715",
+    ].join("\n");
+    const out = analyzeLogText(sample);
+    expect(out.stats.total).toBe(4);
+    expect(out.stats.crcValid).toBe(4);
+    expect(out.stats.gpsPoints).toBe(3);
+    const csv = recordsToCsv(out.records);
+    expect(csv.split("\n").length).toBe(5);
   });
 });

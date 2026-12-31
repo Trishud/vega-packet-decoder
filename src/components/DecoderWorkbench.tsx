@@ -143,6 +143,15 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
                   ))}
                 </select>
                 <CopyButton value={shareUrl} label="Share Link" ariaLabel="Copy shareable hash link" />
+                {rawInput.trim() && (
+                  <a
+                    className="btn"
+                    href={`/tools/diff/#a=${encodeURIComponent(rawInput.trim())}`}
+                    title="Open this packet as baseline in Diff tool"
+                  >
+                    Diff
+                  </a>
+                )}
                 <button
                   type="button"
                   className="btn"

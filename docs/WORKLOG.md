@@ -1,5 +1,11 @@
 # Worklog — vega-packet-decoder
 
+## 2026-12-31 — Phase 4: Bit-Level Diff, Web Worker Log Analyzer & Route Replay Map
+- **Bit-Level Diff & Send-to-Diff:** Upgraded `src/lib/tools/diff.ts` + `DiffToolView.tsx` with `xorMask`/`flippedBits` binary register diff table and `#a=`/`#b=` hash hydration; added **Diff** action button in `DecoderWorkbench.tsx`.
+- **Bulk Log Analyzer (`/tools/log-analyzer`):** Added pure-TS `src/lib/tools/logAnalyzer.ts`, module Web Worker `src/lib/workers/logWorker.ts`, and `LogAnalyzerView.tsx` supporting drag-and-drop `.log`/`.txt`/`.csv` uploads, multi-protocol extraction (Traccar/tcpdump prefixed lines + concatenated hex), CRC stats, GPS zero-coord & speed-jump anomalies, filters, pagination, and CSV/JSON export.
+- **Route Replay Map:** Added dynamic-imported Leaflet `RouteReplayMap.tsx` (OSM tiles, polyline route, anomaly markers, play/pause/reset, `1×`/`2×`/`4×` speed & scrubber) inside `/tools/log-analyzer`.
+- **Verification:** `npm test` (16/16), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (22 pages + sitemap/llms).
+
 ## 2026-12-31 — SEO & AI-Agent Readiness Fixes
 - **What:** Added real `src/pages/404.astro` (eliminating soft-404 HTTP 200 fallbacks), generated `1200×630` `public/og.png` + `og:image` + `twitter:card="summary_large_image"`, added `/llms.txt` (`src/pages/llms.txt.ts`) and `/llms-full.txt` (`src/pages/llms-full.txt.ts`) + `<link rel="alternate" type="text/plain">`, fixed `<link rel="canonical">` trailing-slash alignment to match `sitemap.xml`, and tightened page `<title>` & homepage meta description lengths (`≤ 65 ch` / `≤ 155 ch`).
 - **Verification:** `npm test` (15/15), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (21 pages + robots/sitemap/llms), live SEO & agent re-audit on `decoder.trishud.com`.

@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { diffPackets } from "../lib/tools/diff";
 
 export function DiffToolView() {
@@ -6,9 +6,24 @@ export function DiffToolView() {
   const [pktB, setPktB] = useState("78780a1346050300020428a3d80d0a");
   const [onlyChanges, setOnlyChanges] = useState(false);
 
+  // Hydrate #a=...&b=... when launched via "Send to Diff"
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hp = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const ha = hp.get("a");
+    const hb = hp.get("b");
+    if (ha) setPktA(ha);
+    if (hb) setPktB(hb);
+  }, []);
+
   const defA = useDeferredValue(pktA);
   const defB = useDeferredValue(pktB);
   const res = useMemo(() => diffPackets(defA, defB), [defA, defB]);
+
+  const changedBytes = useMemo(
+    () => (res.ok ? res.byteDiffs.filter((c) => c.status === "changed" && c.flippedBits.length > 0) : []),
+    [res],
+  );
 
   const visibleFields = useMemo(() => {
     if (!res.ok) return [];
@@ -122,6 +137,42 @@ export function DiffToolView() {
                       </span>
                     );
                   })}
+                </div>
+              </div>
+            )}
+
+            {res.mode === "hex" && changedBytes.length > 0 && (
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ink-primary)", marginBottom: 5 }}>
+                  Bit-Level Diff (Flipped Bits per Changed Byte)
+                </div>
+                <div className="table-wrapper" tabIndex={0} role="region" aria-label="Bit-level byte differences">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Offset</th>
+                        <th>Field</th>
+                        <th>A (Binary)</th>
+                        <th>B (Binary)</th>
+                        <th>XOR / Flipped</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {changedBytes.slice(0, 32).map((c) => (
+                        <tr key={c.index} style={{ cursor: "default" }}>
+                          <td className="mono">{c.index}</td>
+                          <td style={{ fontSize: 12 }}>{c.fieldLabel ?? "—"}</td>
+                          <td className="mono">{(c.aVal ?? 0).toString(2).padStart(8, "0")} <span style={{ color: "var(--ink-muted)" }}>(0x{c.aHex})</span></td>
+                          <td className="mono val-cell">{(c.bVal ?? 0).toString(2).padStart(8, "0")} <span style={{ color: "var(--ink-muted)" }}>(0x{c.bHex})</span></td>
+                          <td className="mono">
+                            {c.flippedBits.map((bit) => (
+                              <span key={bit} className="badge badge-warn" style={{ marginRight: 3 }}>b{bit}</span>
+                            ))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
