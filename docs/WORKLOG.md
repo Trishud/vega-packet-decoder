@@ -3,6 +3,9 @@
 ## Parked TODOs
 - Post ready-to-use Show HN / `r/embedded` / `r/IoT` launch announcements once approved.
 
+## 2026-12-31 — Add CLI & npm Package Section on Website
+- **What:** Added `CLI & npm Package` section on `/` (`src/pages/index.astro`) with copyable `npx` and global `npm i -g` commands plus npm & GitHub chips; added `npm CLI` & `GitHub` footer links (`Layout.astro`) and npm package discovery lines in `llms.txt.ts` & `llms-full.txt.ts`.
+
 ## 2026-12-31 — npm Publish (`vega-packet-decoder@0.1.0`), Cross-Links & AI Crawler Verification
 - **npm Published:** Logged into `trishud` npm account with 2FA, normalized `bin.vega-decode` (`npm pkg fix`), packed lean `41.8 kB` tarball (`LICENSE`, `README.md`, `dist-cli/vega-decode.mjs`, `package.json`), and published **`vega-packet-decoder@0.1.0`** publicly (`https://www.npmjs.com/package/vega-packet-decoder`).
 - **Cross-Links Live:** Added `decoder.vegagps.com` to `trishud.com` (`trishud-website` `d9dbf26`, Footer + Brand JSON-LD) and `vegagps.com` (`vega-platform` `development` `7354809ea`, Footer + `llms.txt`, synced to `vega-prod`).

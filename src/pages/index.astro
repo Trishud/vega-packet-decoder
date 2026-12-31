@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { CopyButton } from "../components/CopyButton";
 import { DecoderWorkbench } from "../components/DecoderWorkbench";
 import { PROTOCOLS } from "../lib/registry";
 import { MINI_TOOLS } from "../lib/tools/checksum";
@@ -42,4 +43,50 @@ import { MINI_TOOLS } from "../lib/tools/checksum";
       </a>
     ))}
   </div>
+
+  <h2 class="section-h2">CLI &amp; npm Package</h2>
+  <section class="panel" style="margin-top: 4px;">
+    <div class="panel-head">
+      <span class="panel-title">vega-decode · Same 16 Decoders in Your Terminal</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a
+          class="chip"
+          href="https://www.npmjs.com/package/vega-packet-decoder"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          npm: vega-packet-decoder
+        </a>
+        <a
+          class="chip"
+          href="https://github.com/Trishud/vega-packet-decoder"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub (MIT)
+        </a>
+      </div>
+    </div>
+    <div class="panel-body">
+      <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink-secondary);">
+        Decode raw hex or ASCII packets locally in CI scripts, SSH sessions, or piped logs with zero network calls.
+      </p>
+      <div class="code-box" style="margin-top: 0;">
+        <span>npx -y -p vega-packet-decoder vega-decode "78780d0103551721017896990f45f68d0d0a"</span>
+        <CopyButton
+          client:load
+          value='npx -y -p vega-packet-decoder vega-decode "78780d0103551721017896990f45f68d0d0a"'
+          label="Copy"
+        />
+      </div>
+      <div class="code-box">
+        <span>npm i -g vega-packet-decoder &amp;&amp; echo '78780a13440604000204279e800d0a' | vega-decode --json</span>
+        <CopyButton
+          client:load
+          value="npm i -g vega-packet-decoder && echo '78780a13440604000204279e800d0a' | vega-decode --json"
+          label="Copy"
+        />
+      </div>
+    </div>
+  </section>
 </Layout>
