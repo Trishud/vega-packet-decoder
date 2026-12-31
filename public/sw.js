@@ -1,4 +1,4 @@
-const CACHE = "vega-decoder-v1";
+const CACHE = "vega-decoder-v2";
 const CORE = ["/", "/favicon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -40,9 +40,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML & other same-origin GETs: network-first with offline cache fallback
+  // HTML & other same-origin GETs: network-first (revalidate) with offline cache fallback
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

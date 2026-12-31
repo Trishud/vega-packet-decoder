@@ -200,7 +200,11 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
                   {outcome.offset !== undefined ? ` (offset ${outcome.offset})` : ""}
                 </div>
               )}
-              <RecentHistory latest={latestHistory} onSelect={handleSelectHistory} />
+              <RecentHistory
+                latest={latestHistory}
+                filterProtocol={initialProtocol === "auto" ? undefined : initialProtocol}
+                onSelect={handleSelectHistory}
+              />
             </div>
           </section>
 

@@ -11,7 +11,8 @@ interface Props {
 }
 
 const { title, description, currentPath = "/", jsonLd, noindex = false } = Astro.props;
-const normalizedPath = currentPath === "/" ? "/" : `${currentPath.replace(/\/+$/, "")}/`;
+const normPath = (p: string) => (p === "/" ? "/" : `${p.replace(/\/+$/, "")}/`);
+const normalizedPath = normPath(currentPath);
 const canonicalUrl = new URL(normalizedPath, "https://decoder.trishud.com").toString();
 const ogImageUrl = "https://decoder.trishud.com/og.png";
 
@@ -34,17 +35,17 @@ const ldBlocks = Array.isArray(jsonLd) ? [appSchema, ...jsonLd] : jsonLd ? [appS
 
 const navLinks = [
   { href: "/", label: "Decoder" },
-  { href: "/ais-140-parser", label: "AIS-140" },
-  { href: "/gt06-decoder", label: "GT06" },
-  { href: "/teltonika-codec-8-decoder", label: "Teltonika" },
-  { href: "/jt808-decoder", label: "JT808" },
-  { href: "/ruptela-decoder", label: "Ruptela" },
-  { href: "/bms-frame-decoder", label: "BMS" },
-  { href: "/tools/checksum", label: "CRC" },
-  { href: "/tools/diff", label: "Diff" },
-  { href: "/tools/log-analyzer", label: "Logs" },
-  { href: "/tools/encoder", label: "Encode" },
-  { href: "/tools/bench", label: "Bench" },
+  { href: "/ais-140-parser/", label: "AIS-140" },
+  { href: "/gt06-decoder/", label: "GT06" },
+  { href: "/teltonika-codec-8-decoder/", label: "Teltonika" },
+  { href: "/jt808-decoder/", label: "JT808" },
+  { href: "/ruptela-decoder/", label: "Ruptela" },
+  { href: "/bms-frame-decoder/", label: "BMS" },
+  { href: "/tools/checksum/", label: "CRC" },
+  { href: "/tools/diff/", label: "Diff" },
+  { href: "/tools/log-analyzer/", label: "Logs" },
+  { href: "/tools/encoder/", label: "Encode" },
+  { href: "/tools/bench/", label: "Bench" },
 ];
 ---
 
@@ -106,7 +107,7 @@ const navLinks = [
             <a
               href={item.href}
               class="nav-link"
-              aria-current={currentPath === item.href ? "page" : undefined}
+              aria-current={normalizedPath === item.href ? "page" : undefined}
             >
               {item.label}
             </a>
@@ -136,6 +137,14 @@ const navLinks = [
       if ("serviceWorker" in navigator && location.protocol === "https:") {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
       }
+      function scrollActiveNav() {
+        const active = document.querySelector('.nav-link[aria-current="page"]');
+        if (active && active.scrollIntoView) {
+          active.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" });
+        }
+      }
+      document.addEventListener("astro:page-load", scrollActiveNav);
+      scrollActiveNav();
     </script>
   </body>
 </html>

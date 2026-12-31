@@ -42,10 +42,11 @@ export function saveHistoryEntry(entry: Omit<HistoryEntry, "ts">): HistoryEntry[
 
 interface Props {
   latest: Omit<HistoryEntry, "ts"> | null;
+  filterProtocol?: ProtocolId;
   onSelect: (input: string, protocol: ProtocolId) => void;
 }
 
-export const RecentHistory = memo(function RecentHistory({ latest, onSelect }: Props) {
+export const RecentHistory = memo(function RecentHistory({ latest, filterProtocol, onSelect }: Props) {
   const [items, setItems] = useState<HistoryEntry[]>([]);
 
   useEffect(() => {
@@ -60,7 +61,8 @@ export const RecentHistory = memo(function RecentHistory({ latest, onSelect }: P
     return () => window.clearTimeout(t);
   }, [latest?.input, latest?.protocol, latest?.packetType]);
 
-  if (items.length === 0) return null;
+  const visibleItems = filterProtocol ? items.filter((h) => h.protocol === filterProtocol) : items;
+  if (visibleItems.length === 0) return null;
 
   const clear = () => {
     setItems([]);
@@ -76,7 +78,7 @@ export const RecentHistory = memo(function RecentHistory({ latest, onSelect }: P
       <span style={{ fontSize: 11.5, color: "var(--ink-muted)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
         <History size={12} aria-hidden="true" /> Recent:
       </span>
-      {items.map((h) => (
+      {visibleItems.map((h) => (
         <button
           key={h.input}
           type="button"

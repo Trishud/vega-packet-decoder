@@ -1,5 +1,19 @@
 # Worklog — vega-packet-decoder
 
+## Parked TODOs
+- Field-Tech Mobile / QR Share Mode (compact yard debugging view with QR code for `#proto=&p=` link & pinned favorites).
+- Optional: relax Cloudflare zone-level AI Crawl Control on `trishud.com` if `GPTBot`/`ClaudeBot` indexing is desired.
+- Optional: publish `src/lib/` pure-TS decoders as `npx vega-decode` CLI / npm package.
+
+## 2026-12-31 — Desktop & Mobile QA Sweep (Nav Selection, Mobile Header, Tab Isolation, SW Cache)
+- **Root Causes Fixed:**
+  1. **Active nav highlight missing on all subpages:** `navLinks` in `Layout.astro` omitted trailing slashes while `[slug].astro`/`[tool].astro` passed trailing-slash `currentPath` — normalized both and updated `navLinks` hrefs to trailing slashes (eliminates 308 redirects on click too). Added `scrollActiveNav()` on `astro:page-load`.
+  2. **Mobile `390×844` header clipped nav bar down to ~50px:** Stacked `.header-inner` cleanly on `≤ 900px` into two compact rows (brand row + full-width scrollable nav bar).
+  3. **Copy button wrapping on mobile:** Added `white-space: nowrap; flex-shrink: 0;` to `.copy-wrap` / `.copy-btn`.
+  4. **Cross-tab history mixing:** Scoped `RecentHistory` to `filterProtocol` on dedicated protocol pages (`/gt06-decoder/` only shows recent GT06 frames, `/` shows all).
+  5. **Stale Service Worker HTML mixing:** Bumped `public/sw.js` cache to `vega-decoder-v2` and set `cache: "no-cache"` for network-first HTML fetches.
+- **Verification:** `npm test` (18/18), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (25 pages), live sequential click & mobile `390×844` screenshot re-audit.
+
 ## 2026-12-31 — Footer Spacing Fix & Phase 6: Hex Forensics Mode
 - **CSS Fix:** Fixed `main` vs `.container` cascade override in `src/styles/global.css` (`main.container { padding-block: 20px 44px; }` + `.site-footer { margin-top: 8px; padding: 20px 0; }`) so bottom card grids and panels have generous breathing room above the footer across every page.
 - **Hex Forensics (`/tools/forensics`):** Added pure-TS `src/lib/tools/forensics.ts` + `ForensicsToolView.tsx` analyzing 2+ unknown hex frames for static headers, `+1` rolling counters, changing payload bytes, 100%-match CRC/checksum brute-forcing (CRC-ITU/IBM/KERMIT/Modbus, XOR BCC, 8-bit sum, JBD 16-bit), and plausible BCD/binary timestamps & scaled coordinates.
