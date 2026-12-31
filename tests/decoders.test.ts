@@ -160,12 +160,72 @@ describe("protocol auto-detection and decoders", () => {
     }
   });
 
-  it("ensures all bundled SAMPLE_PACKETS decode cleanly", () => {
+  it("decodes Phase 3 protocols: elitech, eview, kingwo, topin, vmob", () => {
+    const elitech = decodePacket("55000000000000ffffffff55001d68001a0000001d680000000f001602501603300000150a1a0b310c4816eb45");
+    expect(elitech.ok).toBe(true);
+    if (elitech.ok) {
+      expect(elitech.packet.protocol).toBe("elitech");
+      expect(elitech.packet.summary).toContain("22.8°C");
+      expect(elitech.packet.summary).toContain("48.03% RH");
+    }
+
+    const eview = decodePacket("AB102E0036D02A00011001383630303030303030303030303031162030CC5F0D5002FB432D00AF0020000000000000000B041455D00F");
+    expect(eview.ok).toBe(true);
+    if (eview.ok) {
+      expect(eview.packet.protocol).toBe("eview");
+      expect(eview.packet.checksum?.valid).toBe(true);
+      expect(eview.packet.imei).toBe("860000000000001");
+      expect(eview.packet.location?.lat).toBeCloseTo(22.4382, 4);
+      expect(eview.packet.location?.satellites).toBe(11);
+      expect(eview.packet.expectedAck?.hex).toBeDefined();
+    }
+
+    const kingwo = decodePacket("*HQ,860000000000001,V1,123045,A,2627.3392,N,08501.1931,E,10.5,180,150826#");
+    expect(kingwo.ok).toBe(true);
+    if (kingwo.ok) {
+      expect(kingwo.packet.protocol).toBe("kingwo");
+      expect(kingwo.packet.imei).toBe("860000000000001");
+      expect(kingwo.packet.location?.lat).toBeCloseTo(26.455653, 4);
+      expect(kingwo.packet.expectedAck?.ascii).toBe("*HQ,860000000000001,YV1#");
+    }
+
+    const kingwoCompact = decodePacket("*HQ860000000000001,BA&A1324062627339208501193160016060826&B0000000000&R2621&V0251#");
+    expect(kingwoCompact.ok).toBe(true);
+    if (kingwoCompact.ok) {
+      expect(kingwoCompact.packet.protocol).toBe("kingwo");
+      expect(kingwoCompact.packet.location?.lat).toBeCloseTo(26.455653, 4);
+      expect(kingwoCompact.packet.location?.satellites).toBe(21);
+    }
+
+    const topin = decodePacket("787817101A080F0A1E2DCA020BF0C207D1A367107824000000000D0A");
+    expect(topin.ok).toBe(true);
+    if (topin.ok) {
+      expect(topin.packet.protocol).toBe("topin");
+      expect(topin.packet.location?.lat).toBeCloseTo(19.07609, 4);
+      expect(topin.packet.location?.speedKmh).toBe(36);
+      expect(topin.packet.expectedAck?.hex).toBeDefined();
+    }
+
+    const vmob = decodePacket('VM{"t":"P","lat":28.614,"lon":77.2091,"spd":32.5,"hdg":120,"bat":88}');
+    expect(vmob.ok).toBe(true);
+    if (vmob.ok) {
+      expect(vmob.packet.protocol).toBe("vmob");
+      expect(vmob.packet.location?.lat).toBeCloseTo(28.614, 4);
+      expect(vmob.packet.location?.speedKmh).toBe(32.5);
+    }
+  });
+
+  it("ensures all bundled SAMPLE_PACKETS auto-detect and decode cleanly", () => {
     for (const s of SAMPLE_PACKETS) {
       const res = decodePacket(s.input, s.protocol);
       expect(res.ok, `${s.id} failed to decode`).toBe(true);
       if (res.ok && res.packet.checksum) {
         expect(res.packet.checksum.valid, `${s.id} has invalid checksum: got ${res.packet.checksum.actual} want ${res.packet.checksum.expected}`).toBe(true);
+      }
+      const auto = decodePacket(s.input, "auto");
+      expect(auto.ok, `${s.id} failed auto-detect`).toBe(true);
+      if (auto.ok) {
+        expect(auto.packet.protocol, `${s.id} auto-detected wrong protocol`).toBe(s.protocol);
       }
     }
   });

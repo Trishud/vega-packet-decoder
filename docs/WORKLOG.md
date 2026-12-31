@@ -4,6 +4,13 @@
 - Optional: relax Cloudflare zone-level AI Crawl Control on `trishud.com` if `GPTBot`/`ClaudeBot` indexing is desired.
 - Optional: publish `vega-decode` to npm (`npm publish`) under Trishud org once ready.
 
+## 2026-12-31 — Phase 8: Original Roadmap 100% Complete (16 Protocols, BMS Visualizer, Fix Checksum, AIS-140 Cmd)
+- **5 New Pure-TS Decoders (16 total):** Ported `elitech` (45B RCW-800 cold-chain logger), `eview` (`0xAB` TLV personal alarm + `crc16XModem` & `0x7F` ACK), `kingwo` (`*HQ` standard comma & compact `&A` ASCII), `topin` (`0x7878` CRC-free G10/ZX302/WiFi-LBS), and `vmob` (`VM<json>\n`) with byte/char-span highlighting, LE binary readers in `bytes.ts`, smart GT06 vs Topin auto-detection in `registry.ts`, sanitized `samples.ts` vectors, `splitter.ts` support (`elitech`/`eview`), and updated `llms.txt` / `llms-full.txt`.
+- **BMS Visualizer (`/tools/bms-visualizer/`):** Added `src/components/BmsVisualizerView.tsx` reusing `BmsCellPanel` with Daly/JBD samples, pack voltage/current/SoC cards, MOS badges, temp probes, fault bit breakdown, and VoltGrid BMS funnel.
+- **1-Click "Fix Checksum":** Added `fixChecksumFrame()` in `src/lib/tools/checksum.ts` (AIS-140/NMEA, GT06/Concox/Jimi, Teltonika, Ruptela, JT808/JT709A, Eview, Daly, JBD) plus `CRC-16/XMODEM` table row and **Fix Checksum** button in `ToolViews.tsx`.
+- **AIS-140 Command Builder:** Added `buildAis140Command()` (user-supplied host:port only, zero hardcoded IPs) tab to `commandBuilder.ts` & `Phase2ToolViews.tsx`.
+- **Verification:** `npm test` (20/20), `npm run typecheck` (0 errors, 0 warnings, 1 pre-existing hint), `npm run build` (31 pages), `npm run build:cli` (`168.6 KB`), hygiene grep clean, all modules `≤ 389 LOC`.
+
 ## 2026-12-31 — Primary Canonical Domain: `decoder.vegagps.com`
 - **What:** Attached proxied CNAME + Cloudflare Pages custom domain `decoder.vegagps.com` (TLS active alongside `decoder.trishud.com`), updated canonical, `astro.config.mjs` `site`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `og.png`, README, and GitHub homepage to `https://decoder.vegagps.com`. Both domains stay live HTTP `200` with canonical pointing to `decoder.vegagps.com`.
 

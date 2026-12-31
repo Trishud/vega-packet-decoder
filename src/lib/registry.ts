@@ -1,14 +1,19 @@
-import { cleanHex, crc16Kermit, isLikelyHex, readU16BE, hexToBytes } from "./bytes";
+import { cleanHex, crc16ITU, crc16Kermit, isLikelyHex, readU16BE, hexToBytes } from "./bytes";
 import { decodeAis140 } from "./decoders/ais140";
 import { decodeBms } from "./decoders/bms";
 import { decodeConcoxV5 } from "./decoders/concoxv5";
+import { decodeElitech } from "./decoders/elitech";
+import { decodeEview } from "./decoders/eview";
 import { decodeGt06 } from "./decoders/gt06";
 import { decodeJimi } from "./decoders/jimi";
 import { decodeJt701 } from "./decoders/jt701";
 import { decodeJt709a } from "./decoders/jt709a";
 import { decodeJt808 } from "./decoders/jt808";
+import { decodeKingwo } from "./decoders/kingwo";
 import { decodeRuptela } from "./decoders/ruptela";
 import { decodeTeltonika } from "./decoders/teltonika";
+import { decodeTopin } from "./decoders/topin";
+import { decodeVmob } from "./decoders/vmob";
 import { decodeWialonIps } from "./decoders/wialonips";
 export { SAMPLE_PACKETS } from "./samples";
 import type { DecodeOutcome, ProtocolId, ProtocolMeta } from "./types";
@@ -212,6 +217,96 @@ export const PROTOCOLS: ProtocolMeta[] = [
       pitch: "Managing Jimi VL/LL asset trackers or dashcams? Monitor trips and alerts on VegaGPS.",
     },
   },
+  {
+    id: "elitech",
+    slug: "elitech-decoder",
+    name: "Elitech RCW-800 (Cold Chain)",
+    shortName: "Elitech",
+    mode: "hex",
+    defaultPorts: "TCP 5580",
+    tagline: "Decode 45-byte Elitech RCW-800 Wi-Fi coldroom logger frames with signed temperature, humidity & timestamp.",
+    seoTitle: "Elitech RCW-800 Hex Decoder Online — Cold-Chain Logger Parser",
+    seoDescription: "Decode 45-byte Elitech RCW-800 Wi-Fi temperature & humidity logger packets (0x55 sync) locally in your browser.",
+    frameFormat: "55 [GUID 10B] 55 [META 17B] [T_FRAC] [T_INT8] [H_FRAC] [H_INT] ... [YYMMDDHHMMSS] [TAIL 4B]",
+    checksumAlgo: "None (CRLF ACK)",
+    funnelTarget: {
+      label: "ColdChain HACCP",
+      url: "https://coldchain.vegagps.com",
+      pitch: "Monitoring pharma cold rooms or reefer fleets with HACCP audit reports? Explore VegaGPS Cold Chain.",
+    },
+  },
+  {
+    id: "eview",
+    slug: "eview-decoder",
+    name: "Eview (EV-07B / EV-05)",
+    shortName: "Eview",
+    mode: "hex",
+    defaultPorts: "TCP 6060 / 5187",
+    tagline: "Decode 0xAB TLV personal alarm & wearable frames with GPS, SOS/fall alarms, HR/SpO2, CRC-16/XMODEM & 0x7F ACK.",
+    seoTitle: "Eview EV-07B / EV-05 Hex Decoder Online — TLV & CRC-16/XMODEM Parser",
+    seoDescription: "Decode Eview personal alarm and smartwatch TLV packets (0xAB) locally in your browser with CRC-16/XMODEM verification and 0x7F ACK builder.",
+    frameFormat: "AB [FLAGS] [LEN 2B LE] [CRC-16/XMODEM 2B LE] [SEQ 2B LE] [TYPE] [TLVs...]",
+    checksumAlgo: "CRC-16/XMODEM (LE)",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Deploying lone-worker SOS pendants or senior wearables? Track alerts live on VegaGPS.",
+    },
+  },
+  {
+    id: "kingwo",
+    slug: "kingwo-decoder",
+    name: "Kingwo (MT / LT *HQ)",
+    shortName: "Kingwo",
+    mode: "ascii",
+    defaultPorts: "TCP 9881",
+    tagline: "Parse *HQ ASCII standard comma (V1–V6) and compact &A/&B/&V/&R GPS frames with knots→km/h & Y-ACK builder.",
+    seoTitle: "Kingwo *HQ Packet Decoder Online — MT / LT ASCII GPS Parser",
+    seoDescription: "Decode Kingwo *HQ GPS tracker ASCII frames (V1, AA, ZZ, AB, compact &A tags) locally in your browser with server ACK generation.",
+    frameFormat: "*HQ,<IMEI>,<CMD>,<PAYLOAD>#",
+    checksumAlgo: "None (ASCII delimiter #)",
+    funnelTarget: {
+      label: "TeleBridge API",
+      url: "https://telebridge.trishud.com",
+      pitch: "Ingest Kingwo *HQ streams alongside GT06 and Teltonika into one JSON webhook with TeleBridge.",
+    },
+  },
+  {
+    id: "topin",
+    slug: "topin-decoder",
+    name: "Topin / 365GPS (G10 / ZX302)",
+    shortName: "Topin",
+    mode: "hex",
+    defaultPorts: "TCP 5199",
+    tagline: "Decode 0x7878 CRC-free Topin / 365GPS login, GPS (0x10/0x11), status (0x13) & WiFi/LBS frames with ACK.",
+    seoTitle: "Topin / 365GPS Hex Decoder Online — G10, ZX302 & ZX303 Packet Parser",
+    seoDescription: "Decode Topin / 365GPS binary frames (0x01, 0x10, 0x13, 0x17, 0x18, 0x69, 0xB3) locally in your browser with instant ACK frames.",
+    frameFormat: "78 78 [LEN] [TYPE] [PAYLOAD...] 0D 0A",
+    checksumAlgo: "None (no CRC)",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Tracking Topin / 365GPS asset or pet trackers with WiFi/LBS positioning? Try VegaGPS.",
+    },
+  },
+  {
+    id: "vmob",
+    slug: "vmob-decoder",
+    name: "Vega Mobile (VMOB JSON)",
+    shortName: "VMOB",
+    mode: "ascii",
+    defaultPorts: "TCP 5001",
+    tagline: "Parse VM<json>\\n mobile tracker app frames for login (L), position (P), heartbeat (H) & alarm (A).",
+    seoTitle: "VMOB Protocol Decoder Online — Vega Mobile JSON-over-TCP Parser",
+    seoDescription: "Decode VM<json> mobile GPS tracker frames (L, P, H, A) locally in your browser with accelerometer magnitude, battery, and ACK output.",
+    frameFormat: "VM{\"t\":\"P\",\"lat\":...,\"lon\":...}\\n",
+    checksumAlgo: "None (JSON line framing)",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Turn any Android or iOS handset into a fleet tracker with VegaGPS mobile tracking.",
+    },
+  },
 ];
 
 export const PROTOCOL_BY_ID: Record<ProtocolId, ProtocolMeta> = Object.fromEntries(
@@ -223,6 +318,8 @@ export function detectProtocol(rawInput: string): ProtocolId | null {
   if (!trimmed) return null;
 
   if (trimmed.startsWith("$")) return "ais140";
+  if (trimmed.startsWith("*HQ") && trimmed.endsWith("#")) return "kingwo";
+  if (/^VM\s*\{/.test(trimmed)) return "vmob";
   if (/^#[A-Z]{1,3}#/.test(trimmed)) return "wialonips";
   if (trimmed.startsWith("(") && trimmed.endsWith(")")) return "jt701";
   if (/^[0-9a-fA-F]{1,8}#[0-9a-fA-F\s]+$/.test(trimmed)) return "bms";
@@ -234,8 +331,29 @@ export function detectProtocol(rawInput: string): ProtocolId | null {
     const protoByte = h.startsWith("7979") ? h.slice(8, 10) : h.slice(6, 8);
     if (["A0", "A1", "A4"].includes(protoByte)) return "concoxv5";
     if (["2C", "27", "32", "33", "70", "F1"].includes(protoByte)) return "jimi";
+    if (h.startsWith("7878")) {
+      if (["08", "09", "10", "11", "17", "18", "19", "1A", "30", "57", "58", "69", "99", "B3"].includes(protoByte)) {
+        return "topin";
+      }
+      // Distinguish Topin CRC-free 0x01 / 0x13 from GT06 using CRC-ITU verification
+      if (["01", "13"].includes(protoByte) && h.length >= 16) {
+        try {
+          const b = hexToBytes(h);
+          if (b.length >= 10 && b[b.length - 2] === 0x0d && b[b.length - 1] === 0x0a) {
+            const crcOff = b.length - 4;
+            if (crc16ITU(b, 2, crcOff) !== readU16BE(b, crcOff) && b[2] + 5 === b.length) {
+              return "topin";
+            }
+          }
+        } catch {
+          // fall through to gt06
+        }
+      }
+    }
     return "gt06";
   }
+  if (h.startsWith("55") && h.length === 90 && h.slice(22, 24) === "55") return "elitech";
+  if (h.startsWith("AB") && h.length >= 18) return "eview";
   if (h.startsWith("00000000")) return "teltonika";
   if (/^000[A-F]/.test(h) && h.length === 4 + parseInt(h.slice(0, 4), 16) * 2) return "teltonika";
   if (h.startsWith("A5") && h.length === 26 && h.slice(6, 8) === "08") return "bms";
@@ -297,5 +415,15 @@ export function decodePacket(rawInput: string, forcedProtocol?: ProtocolId | "au
       return decodeJt701(trimmed);
     case "jt709a":
       return decodeJt709a(trimmed);
+    case "elitech":
+      return decodeElitech(trimmed);
+    case "eview":
+      return decodeEview(trimmed);
+    case "kingwo":
+      return decodeKingwo(trimmed);
+    case "topin":
+      return decodeTopin(trimmed);
+    case "vmob":
+      return decodeVmob(trimmed);
   }
 }

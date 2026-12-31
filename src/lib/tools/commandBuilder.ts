@@ -1,6 +1,6 @@
 import { asciiToBytes, bytesToHex, crc16IBM, crc16ITU, escapeJT808, hexToBytes, xorChecksum } from "../bytes";
 
-export type CommandProtocol = "gt06" | "teltonika" | "jt808";
+export type CommandProtocol = "gt06" | "teltonika" | "jt808" | "ais140";
 
 export interface BuiltCommand {
   hex: string;
@@ -29,6 +29,13 @@ export const COMMAND_PRESETS: Record<CommandProtocol, Array<{ label: string; cmd
     { label: "Ping Test", cmd: "PING" },
     { label: "Check Status", cmd: "STATUS CHECK" },
     { label: "Return to Depot", cmd: "RETURN TO DEPOT" },
+  ],
+  ais140: [
+    { label: "Get Config", cmd: "GET,CFG" },
+    { label: "Set IP/Port", cmd: "SET,IP,YOUR_HOST:5179" },
+    { label: "Set Interval (10s)", cmd: "SET,URT,10" },
+    { label: "Clear Buffer", cmd: "CLR,BUF" },
+    { label: "Reboot", cmd: "RST" },
   ],
 };
 
@@ -111,5 +118,17 @@ export function buildJt808TextCommand(deviceIdDigits: string, text: string, seri
     hex: bytesToHex(frame, " "),
     byteLength: frame.length,
     note: `JT808 0x8300 text dispatch ("${text}") with 0x7D escaping & XOR BCC.`,
+  };
+}
+
+export function buildAis140Command(commandBody: string, deviceHostPort = "example.com:5179"): BuiltCommand {
+  const cleanBody = commandBody.replace(/YOUR_HOST:\d+/i, deviceHostPort.trim() || "example.com:5179").replace(/^\$|\*[0-9A-Fa-f]{2}$/g, "");
+  const payload = `CMD,${cleanBody}`;
+  const chk = xorChecksum(asciiToBytes(payload)).toString(16).toUpperCase().padStart(2, "0");
+  const frame = `$${payload}*${chk}`;
+  return {
+    hex: frame,
+    byteLength: frame.length,
+    note: `AIS-140 ASCII downlink command with NMEA XOR checksum (*${chk}). Replace host/port with your own server.`,
   };
 }

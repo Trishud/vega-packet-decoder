@@ -75,6 +75,23 @@ export function readI32BE(b: Uint8Array, off: number): number {
   return (b[off] << 24) | (b[off + 1] << 16) | (b[off + 2] << 8) | b[off + 3];
 }
 
+export function readU16LE(b: Uint8Array, off: number): number {
+  return (b[off] | (b[off + 1] << 8)) >>> 0;
+}
+
+export function readI16LE(b: Uint8Array, off: number): number {
+  const v = readU16LE(b, off);
+  return v & 0x8000 ? v - 0x10000 : v;
+}
+
+export function readU32LE(b: Uint8Array, off: number): number {
+  return (b[off] | (b[off + 1] << 8) | (b[off + 2] << 16) | (b[off + 3] << 24)) >>> 0;
+}
+
+export function readI32LE(b: Uint8Array, off: number): number {
+  return b[off] | (b[off + 1] << 8) | (b[off + 2] << 16) | (b[off + 3] << 24);
+}
+
 export function readU64BE(b: Uint8Array, off: number): bigint {
   let v = 0n;
   for (let i = 0; i < 8; i++) {
@@ -167,6 +184,18 @@ export function crc16Modbus(data: Uint8Array, start = 0, end = data.length): num
     crc ^= data[i];
     for (let j = 0; j < 8; j++) {
       crc = crc & 1 ? ((crc >>> 1) ^ 0xa001) & 0xffff : (crc >>> 1) & 0xffff;
+    }
+  }
+  return crc & 0xffff;
+}
+
+/** Eview CRC-16/XMODEM (poly 0x1021, init 0x0000, non-reflected). */
+export function crc16XModem(data: Uint8Array, start = 0, end = data.length): number {
+  let crc = 0x0000;
+  for (let i = start; i < end; i++) {
+    crc = (crc ^ (data[i] << 8)) & 0xffff;
+    for (let j = 0; j < 8; j++) {
+      crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
     }
   }
   return crc & 0xffff;

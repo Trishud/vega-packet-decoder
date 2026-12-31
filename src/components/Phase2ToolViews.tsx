@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  buildAis140Command,
   buildGt06Command,
   buildJt808TextCommand,
   buildTeltonikaCodec12,
@@ -112,13 +113,15 @@ export function CommandBuilderTool() {
   const [serial, setSerial] = useState(1);
   const [flagHex, setFlagHex] = useState("00000001");
   const [devId, setDevId] = useState("012345678901");
+  const [hostPort, setHostPort] = useState("example.com:5179");
 
   const built = useMemo(() => {
     const clean = cmdText || "";
     if (proto === "gt06") return buildGt06Command(clean, serial, flagHex);
     if (proto === "teltonika") return buildTeltonikaCodec12(clean);
+    if (proto === "ais140") return buildAis140Command(clean, hostPort);
     return buildJt808TextCommand(devId, clean, serial);
-  }, [proto, cmdText, serial, flagHex, devId]);
+  }, [proto, cmdText, serial, flagHex, devId, hostPort]);
 
   const switchProto = (next: CommandProtocol) => {
     setProto(next);
@@ -128,7 +131,7 @@ export function CommandBuilderTool() {
   return (
     <section className="panel">
       <div className="tablist" role="tablist" aria-label="Downlink command protocol tabs">
-        {(["gt06", "teltonika", "jt808"] as const).map((p) => (
+        {(["gt06", "teltonika", "jt808", "ais140"] as const).map((p) => (
           <button
             key={p}
             type="button"
@@ -137,7 +140,7 @@ export function CommandBuilderTool() {
             aria-selected={proto === p}
             onClick={() => switchProto(p)}
           >
-            {p === "gt06" ? "GT06 / Concox (0x80)" : p === "teltonika" ? "Teltonika (Codec 12)" : "JT808 (0x8300 Text)"}
+            {p === "gt06" ? "GT06 / Concox (0x80)" : p === "teltonika" ? "Teltonika (Codec 12)" : p === "ais140" ? "AIS-140 (ASCII)" : "JT808 (0x8300 Text)"}
           </button>
         ))}
       </div>
@@ -176,6 +179,12 @@ export function CommandBuilderTool() {
                 <input className="field-input mono" type="number" min={0} max={65535} value={serial} onChange={(e) => setSerial(Number(e.target.value) || 0)} />
               </label>
             </>
+          )}
+          {proto === "ais140" && (
+            <label style={{ flex: 1, minWidth: 180 }}>
+              Your Server Host:Port
+              <input className="field-input mono" value={hostPort} onChange={(e) => setHostPort(e.target.value)} placeholder="example.com:5179" />
+            </label>
           )}
           {proto === "jt808" && (
             <>

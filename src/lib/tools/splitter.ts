@@ -89,6 +89,19 @@ export function splitTcpHexStream(rawInput: string): { ok: true; frames: SplitFr
         hint = "jt701";
       }
     }
+    // Elitech RCW-800 (45B, 0x55 at +0 and +11)
+    else if (b[i] === 0x55 && i + 45 <= b.length && b[i + 11] === 0x55) {
+      end = i + 45;
+      hint = "elitech";
+    }
+    // Eview (0xAB, LE content length at +2)
+    else if (b[i] === 0xab && i + 9 <= b.length) {
+      const cLen = b[i + 2] | (b[i + 3] << 8);
+      if (cLen >= 1 && cLen <= 2048 && i + 8 + cLen <= b.length) {
+        end = i + 8 + cLen;
+        hint = "eview";
+      }
+    }
     // Ruptela ([LEN 2B][CMD][PAYLOAD][CRC-16/KERMIT 2B])
     else if (i + 6 <= b.length) {
       const rLen = readU16BE(b, i);

@@ -1,14 +1,22 @@
 import {
   asciiToBytes,
+  bytesToHex,
+  computeAis140Xor,
   crc16IBM,
   crc16ITU,
   crc16Kermit,
   crc16Modbus,
+  crc16XModem,
+  escapeJT808,
   hex2,
   hex4,
+  hex8,
   hexToBytes,
   jbdChecksum16,
+  readU16BE,
+  readU16LE,
   sum8,
+  unescapeJT808,
   xorChecksum,
 } from "../bytes";
 
@@ -17,6 +25,7 @@ export type ChecksumAlgoId =
   | "crc16_ibm"
   | "crc16_kermit"
   | "crc16_modbus"
+  | "crc16_xmodem"
   | "xor_bcc"
   | "nmea_xor"
   | "sum8"
@@ -136,6 +145,14 @@ export const MINI_TOOLS: ToolMeta[] = [
     seoTitle: "Hex Packet Reverse-Engineering & CRC Brute-Force Tool Online",
     seoDescription: "Reverse-engineer unknown GPS and IoT hex protocols locally in your browser: static vs rolling bytes, CRC-16/XOR finder, and timestamp/coordinate scan.",
   },
+  {
+    slug: "bms-visualizer",
+    name: "EV BMS Cell-Delta & Pack Visualizer",
+    shortName: "BMS Visualizer",
+    tagline: "Visualize Daly UART, JBD v1.2, and CAN 2.0B lithium battery packs with cell min/max/ΔmV bars, MOSFET status, temps & fault flags.",
+    seoTitle: "EV BMS Cell-Delta Visualizer Online — Daly, JBD & CAN Battery Inspector",
+    seoDescription: "Inspect Daly 0xA5 and JBD 0xDD lithium BMS hex frames with cell voltage delta bar charts, charge/discharge MOS badges, temperatures, and fault bits.",
+  },
 ];
 
 export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok: true; byteCount: number; rows: ChecksumRow[] } | { ok: false; error: string } {
@@ -160,6 +177,7 @@ export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok:
   const ibm = crc16IBM(bytes);
   const kermit = crc16Kermit(bytes);
   const modbus = crc16Modbus(bytes);
+  const xmodem = crc16XModem(bytes);
   const xor = xorChecksum(bytes);
   const s8 = sum8(bytes);
   const jbd = jbdChecksum16(bytes);
@@ -172,9 +190,133 @@ export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok:
       { id: "crc16_ibm", name: "CRC-16 / IBM", usedBy: "Teltonika Codec 8/8E/12, Wialon IPS", value: `0x${hex4(ibm)}`, note: "Padded to 4 bytes BE; pass data field starting at Codec ID." },
       { id: "crc16_kermit", name: "CRC-16 / KERMIT", usedBy: "Ruptela FM-Pro / Eco", value: `0x${hex4(kermit)}`, note: "Reflected poly 0x8408, init 0x0000; pass CMD + payload." },
       { id: "crc16_modbus", name: "CRC-16 / Modbus", usedBy: "JBD CAN 2.0B, RS-485", value: `0x${hex4(modbus)}`, note: "Poly 0xA001, init 0xFFFF. Little-endian variant: 0x" + hex2(modbus & 0xff) + hex2(modbus >> 8) },
+      { id: "crc16_xmodem", name: "CRC-16 / XMODEM", usedBy: "Eview EV-07B / EV-05", value: `0x${hex4(xmodem)}`, note: "Poly 0x1021, init 0x0000. Stored little-endian in Eview headers." },
       { id: "xor_bcc", name: "XOR BCC (8-bit)", usedBy: "JT808, JT709A, NMEA/AIS-140", value: `0x${hex2(xor)}`, note: mode === "ascii" ? `AIS-140 / NMEA suffix: *${hex2(xor)}` : "Computed over unescaped inner frame." },
       { id: "sum8", name: "8-bit Additive Sum", usedBy: "Daly Smart BMS (0xA5)", value: `0x${hex2(s8)}`, note: "Sum of bytes 0..11 mod 256." },
-      { id: "jbd16", name: "JBD 16-bit Two's Comp", usedBy: "JBD / Xiaoxiang UART", value: `0x${hex4(jbd)}`, note: "(0x10000 - sum) over CMD + LEN + payload." },
+      { id: "jbd16", name: "JBD 16-bit Two's Comp", usedBy: "JBD / Xiaoxiang UART", value: `0x${hex4(jbd)}`, note: "(0x10000 - sum) over STATUS + LEN + payload." },
     ],
   };
+}
+
+export interface FixedChecksumResult {
+  fixed: string;
+  algorithm: string;
+  oldChecksum: string;
+  newChecksum: string;
+  changed: boolean;
+}
+
+export function fixChecksumFrame(input: string, mode: "hex" | "ascii"): { ok: true; result: FixedChecksumResult } | { ok: false; error: string } {
+  const trimmed = input.trim();
+  if (!trimmed) return { ok: false, error: "Enter a framed packet to repair its checksum." };
+
+  if (mode === "ascii") {
+    const { expectedHex, bodyEnd, actualHex } = computeAis140Xor(trimmed);
+    const fixed = trimmed.includes("*") ? `${trimmed.slice(0, bodyEnd)}*${expectedHex}` : `${trimmed}*${expectedHex}`;
+    return {
+      ok: true,
+      result: {
+        fixed,
+        algorithm: "NMEA / AIS-140 XOR (*XX)",
+        oldChecksum: actualHex ? `*${actualHex}` : "missing",
+        newChecksum: `*${expectedHex}`,
+        changed: fixed !== trimmed,
+      },
+    };
+  }
+
+  let b: Uint8Array;
+  try {
+    b = hexToBytes(trimmed);
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+  const out = new Uint8Array(b);
+
+  // GT06 / Concox / Jimi (7878/7979 .. 0D0A)
+  if ((b[0] === 0x78 && b[1] === 0x78 || b[0] === 0x79 && b[1] === 0x79) && b.length >= 10 && b[b.length - 2] === 0x0d && b[b.length - 1] === 0x0a) {
+    const crcOff = b.length - 4;
+    const oldVal = readU16BE(b, crcOff);
+    const newVal = crc16ITU(b, 2, crcOff);
+    out[crcOff] = (newVal >> 8) & 0xff;
+    out[crcOff + 1] = newVal & 0xff;
+    return {
+      ok: true,
+      result: { fixed: bytesToHex(out, " "), algorithm: "CRC-ITU (GT06/Concox/Jimi)", oldChecksum: `0x${hex4(oldVal)}`, newChecksum: `0x${hex4(newVal)}`, changed: oldVal !== newVal },
+    };
+  }
+  // Teltonika data frame (00000000 .. CRC-16/IBM 4B)
+  if (b.length >= 14 && b[0] === 0 && b[1] === 0 && b[2] === 0 && b[3] === 0) {
+    const crcOff = b.length - 4;
+    const oldVal = ((b[crcOff] << 24) | (b[crcOff + 1] << 16) | (b[crcOff + 2] << 8) | b[crcOff + 3]) >>> 0;
+    const newVal = crc16IBM(b, 8, crcOff);
+    out[crcOff] = 0; out[crcOff + 1] = 0; out[crcOff + 2] = (newVal >> 8) & 0xff; out[crcOff + 3] = newVal & 0xff;
+    return {
+      ok: true,
+      result: { fixed: bytesToHex(out, " "), algorithm: "CRC-16/IBM (Teltonika)", oldChecksum: `0x${hex8(oldVal)}`, newChecksum: `0x${hex8(newVal)}`, changed: oldVal !== newVal },
+    };
+  }
+  // JT808 / JT709A (7E .. 7E)
+  if (b.length >= 5 && b[0] === 0x7e && b[b.length - 1] === 0x7e) {
+    const { bytes: inner } = unescapeJT808(b.slice(1, b.length - 1));
+    if (inner.length < 2) return { ok: false, error: "JT808 frame body is too short." };
+    const oldVal = inner[inner.length - 1];
+    const newVal = xorChecksum(inner, 0, inner.length - 1);
+    const repairedInner = new Uint8Array(inner);
+    repairedInner[repairedInner.length - 1] = newVal;
+    const escaped = escapeJT808(repairedInner).bytes;
+    return {
+      ok: true,
+      result: { fixed: bytesToHex([0x7e, ...escaped, 0x7e], " "), algorithm: "XOR BCC (JT808/JT709A)", oldChecksum: `0x${hex2(oldVal)}`, newChecksum: `0x${hex2(newVal)}`, changed: oldVal !== newVal },
+    };
+  }
+  // Eview (AB ..)
+  if (b.length >= 9 && b[0] === 0xab) {
+    const contentLen = readU16LE(b, 2);
+    if (b.length < 8 + contentLen) return { ok: false, error: "Truncated Eview frame." };
+    const oldVal = readU16LE(b, 4);
+    const newVal = crc16XModem(b, 8, 8 + contentLen);
+    out[4] = newVal & 0xff;
+    out[5] = (newVal >> 8) & 0xff;
+    return {
+      ok: true,
+      result: { fixed: bytesToHex(out, " "), algorithm: "CRC-16/XMODEM (Eview)", oldChecksum: `0x${hex4(oldVal)}`, newChecksum: `0x${hex4(newVal)}`, changed: oldVal !== newVal },
+    };
+  }
+  // Daly BMS (A5 .. 13B)
+  if (b.length === 13 && b[0] === 0xa5 && b[3] === 0x08) {
+    const oldVal = b[12];
+    const newVal = sum8(b, 0, 12);
+    out[12] = newVal;
+    return {
+      ok: true,
+      result: { fixed: bytesToHex(out, " "), algorithm: "8-bit Sum (Daly BMS)", oldChecksum: `0x${hex2(oldVal)}`, newChecksum: `0x${hex2(newVal)}`, changed: oldVal !== newVal },
+    };
+  }
+  // JBD BMS (DD .. 77)
+  if (b.length >= 7 && b[0] === 0xdd && b[b.length - 1] === 0x77) {
+    const crcOff = b.length - 3;
+    const oldVal = readU16BE(b, crcOff);
+    const newVal = jbdChecksum16(b, 2, crcOff);
+    out[crcOff] = (newVal >> 8) & 0xff;
+    out[crcOff + 1] = newVal & 0xff;
+    return {
+      ok: true,
+      result: { fixed: bytesToHex(out, " "), algorithm: "JBD 16-bit Sum", oldChecksum: `0x${hex4(oldVal)}`, newChecksum: `0x${hex4(newVal)}`, changed: oldVal !== newVal },
+    };
+  }
+  // Ruptela ([len 2B] [cmd] .. [crc 2B])
+  if (b.length >= 6 && readU16BE(b, 0) === b.length - 4) {
+    const crcOff = b.length - 2;
+    const oldVal = readU16BE(b, crcOff);
+    const newVal = crc16Kermit(b, 2, crcOff);
+    out[crcOff] = (newVal >> 8) & 0xff;
+    out[crcOff + 1] = newVal & 0xff;
+    return {
+      ok: true,
+      result: { fixed: bytesToHex(out, " "), algorithm: "CRC-16/KERMIT (Ruptela)", oldChecksum: `0x${hex4(oldVal)}`, newChecksum: `0x${hex4(newVal)}`, changed: oldVal !== newVal },
+    };
+  }
+
+  return { ok: false, error: "Could not auto-detect framing to repair checksum (supported: AIS-140, GT06, Teltonika, Ruptela, JT808/JT709A, Eview, Daly, JBD)." };
 }

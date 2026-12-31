@@ -7,6 +7,7 @@ import { LogAnalyzerView } from "../../components/LogAnalyzerView";
 import { EncoderToolView } from "../../components/EncoderToolView";
 import { BenchToolView } from "../../components/BenchToolView";
 import { ForensicsToolView } from "../../components/ForensicsToolView";
+import { BmsVisualizerView } from "../../components/BmsVisualizerView";
 import { MINI_TOOLS, type ToolMeta } from "../../lib/tools/checksum";
 
 export function getStaticPaths() {
@@ -44,6 +45,7 @@ const { meta } = Astro.props;
   {meta.slug === "encoder" && <EncoderToolView client:load />}
   {meta.slug === "bench" && <BenchToolView client:load />}
   {meta.slug === "forensics" && <ForensicsToolView client:load />}
+  {meta.slug === "bms-visualizer" && <BmsVisualizerView client:load />}
 
   <h2 class="section-h2">More Tools</h2>
   <div class="chip-row">

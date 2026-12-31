@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { bytesToHex, hexToBytes } from "../lib/bytes";
 import { buildGt06Ack, buildJt808Ack, buildTeltonikaAck, buildWialonAck } from "../lib/tools/ack";
-import { computeAllChecksums } from "../lib/tools/checksum";
+import { computeAllChecksums, fixChecksumFrame } from "../lib/tools/checksum";
 import { convertCoords, haversineKmAndBearing } from "../lib/tools/coords";
 import { inspectHexBytes } from "../lib/tools/inspector";
 import { splitTcpHexStream } from "../lib/tools/splitter";
@@ -9,17 +9,36 @@ import { CopyButton } from "./CopyButton";
 
 export function ChecksumTool() {
   const [mode, setMode] = useState<"hex" | "ascii">("hex");
-  const [input, setInput] = useState("0D 01 03 55 17 21 01 78 96 99 0F 45");
+  const [input, setInput] = useState("78 78 0D 01 03 55 17 21 01 78 96 99 0F 45 00 00 0D 0A");
+  const [fixMsg, setFixMsg] = useState<string | null>(null);
 
   const deferredInput = useDeferredValue(input);
   const res = useMemo(() => computeAllChecksums(deferredInput, mode), [deferredInput, mode]);
+  const fixRes = useMemo(() => fixChecksumFrame(deferredInput, mode), [deferredInput, mode]);
+
+  const handleFix = () => {
+    const applied = fixChecksumFrame(input, mode);
+    if (!applied.ok) {
+      setFixMsg(applied.error);
+      return;
+    }
+    setInput(applied.result.fixed);
+    setFixMsg(
+      applied.result.changed
+        ? `Fixed ${applied.result.algorithm}: ${applied.result.oldChecksum} → ${applied.result.newChecksum}`
+        : `${applied.result.algorithm} checksum already valid (${applied.result.newChecksum}).`,
+    );
+  };
 
   return (
     <section className="panel">
       <div className="panel-head">
         <span className="panel-title">Multi-Protocol Checksum Calculator</span>
-        <div style={{ display: "flex", gap: 6 }}>
-          <button type="button" className={`chip ${mode === "hex" ? "active" : ""}`} onClick={() => setMode("hex")}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-primary" style={{ padding: "4px 10px", fontSize: 12 }} onClick={handleFix}>
+            Fix Checksum
+          </button>
+          <button type="button" className={`chip ${mode === "hex" ? "active" : ""}`} onClick={() => { setMode("hex"); setFixMsg(null); }}>
             Hex Bytes
           </button>
           <button
@@ -27,6 +46,7 @@ export function ChecksumTool() {
             className={`chip ${mode === "ascii" ? "active" : ""}`}
             onClick={() => {
               setMode("ascii");
+              setFixMsg(null);
               if (!input.startsWith("$")) {
                 setInput("$LGN,DEMO,0000,860000000000001,2.1.7,AIS140,19.0286255,N,72.8880692,E*02");
               }
@@ -37,7 +57,24 @@ export function ChecksumTool() {
         </div>
       </div>
       <div className="panel-body">
-        <textarea className="input-mono" value={input} onChange={(e) => setInput(e.target.value)} aria-label="Input bytes or ASCII text" />
+        <textarea className="input-mono" value={input} onChange={(e) => { setInput(e.target.value); setFixMsg(null); }} aria-label="Input bytes or ASCII text" />
+        {fixMsg && (
+          <div className={`alert-box ${fixMsg.startsWith("Fixed") || fixMsg.includes("valid") ? "alert-ok" : "alert-warn"}`}>
+            {fixMsg}
+          </div>
+        )}
+        {fixRes.ok && (
+          <div className="code-box" style={{ marginTop: 10 }}>
+            <span style={{ fontSize: 12 }}>
+              Detected <strong>{fixRes.result.algorithm}</strong>: got <code>{fixRes.result.oldChecksum}</code>, expected <code>{fixRes.result.newChecksum}</code>
+              {" "}
+              <span className={`badge ${fixRes.result.changed ? "badge-err" : "badge-ok"}`}>
+                {fixRes.result.changed ? "MISMATCH" : "VALID"}
+              </span>
+            </span>
+            <CopyButton value={fixRes.result.fixed} label="Copy Fixed" />
+          </div>
+        )}
         {!res.ok ? (
           <div className="alert-box alert-err">{res.error}</div>
         ) : (

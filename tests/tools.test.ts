@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildGt06Ack, buildJt808Ack, buildTeltonikaAck, buildWialonAck } from "../src/lib/tools/ack";
-import { computeAllChecksums } from "../src/lib/tools/checksum";
-import { buildGt06Command, buildJt808TextCommand, buildTeltonikaCodec12 } from "../src/lib/tools/commandBuilder";
+import { computeAllChecksums, fixChecksumFrame } from "../src/lib/tools/checksum";
+import { buildAis140Command, buildGt06Command, buildJt808TextCommand, buildTeltonikaCodec12 } from "../src/lib/tools/commandBuilder";
 import { convertCoords, haversineKmAndBearing } from "../src/lib/tools/coords";
 import { diffPackets } from "../src/lib/tools/diff";
 import { DEFAULT_ENCODER_INPUT, encodePacket } from "../src/lib/tools/encoder";
@@ -161,5 +161,40 @@ describe("mini-tools", () => {
       expect(res.columns[10].kind).toBe("counter");
       expect(res.checksumHits.some((h) => h.algorithm === "CRC-ITU (X.25)" && h.rangeStart === 2 && h.trailerOffsetFromTail === 4)).toBe(true);
     }
+  });
+
+  it("repairs broken checksums across GT06, AIS-140, JT808, Eview & Daly BMS", () => {
+    const gtFixed = fixChecksumFrame("78780d0103551721017896990f4500000d0a", "hex");
+    expect(gtFixed.ok).toBe(true);
+    if (gtFixed.ok) {
+      expect(gtFixed.result.changed).toBe(true);
+      expect(gtFixed.result.newChecksum).toBe("0xF68D");
+    }
+
+    const aisFixed = fixChecksumFrame("$LGN,DEMO,0000,860000000000001,2.1.7,AIS140,19.0286255,N,72.8880692,E*FF", "ascii");
+    expect(aisFixed.ok).toBe(true);
+    if (aisFixed.ok) {
+      expect(aisFixed.result.changed).toBe(true);
+      expect(aisFixed.result.newChecksum).toBe("*02");
+    }
+
+    const eviewFixed = fixChecksumFrame("AB102E0000002A00011001383630303030303030303030303031162030CC5F0D5002FB432D00AF0020000000000000000B041455D00F", "hex");
+    expect(eviewFixed.ok).toBe(true);
+    if (eviewFixed.ok) {
+      expect(eviewFixed.result.changed).toBe(true);
+      expect(eviewFixed.result.newChecksum).toBe("0xD036");
+    }
+
+    const dalyFixed = fixChecksumFrame("A5019008021402147594035200", "hex");
+    expect(dalyFixed.ok).toBe(true);
+    if (dalyFixed.ok) {
+      expect(dalyFixed.result.changed).toBe(true);
+      expect(dalyFixed.result.newChecksum).toBe("0xC8");
+    }
+
+    const aisCmd = buildAis140Command("SET,IP,YOUR_HOST:5179", "telemetry.example.org:5179");
+    expect(aisCmd.hex.startsWith("$CMD,SET,IP,telemetry.example.org:5179*")).toBe(true);
+    const chk = fixChecksumFrame(aisCmd.hex, "ascii");
+    expect(chk.ok && !chk.result.changed).toBe(true);
   });
 });

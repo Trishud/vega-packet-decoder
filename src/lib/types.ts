@@ -9,7 +9,12 @@ export type ProtocolId =
   | "jt808"
   | "bms"
   | "jt701"
-  | "jt709a";
+  | "jt709a"
+  | "elitech"
+  | "eview"
+  | "kingwo"
+  | "topin"
+  | "vmob";
 
 export type FieldCategory =
   | "framing"
