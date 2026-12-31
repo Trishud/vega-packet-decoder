@@ -1,0 +1,45 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { DecoderWorkbench } from "../components/DecoderWorkbench";
+import { PROTOCOLS } from "../lib/registry";
+import { MINI_TOOLS } from "../lib/tools/checksum";
+---
+
+<Layout
+  title="GPS, AIS-140 & EV BMS Packet Decoder Online — Free Browser-Local Tool"
+  description="Decode AIS-140, GT06, Teltonika Codec 8/8E, EV BMS (Daly/JBD/CAN), JT701 & JT709A packets locally in your browser with interactive byte highlighting, CRC verification, and ACK builders."
+  currentPath="/"
+>
+  <div class="page-hero">
+    <div>
+      <h1>GPS, AIS-140 & EV BMS Packet Decoder</h1>
+      <p>Paste any raw hex frame or ASCII packet to auto-detect, inspect byte spans, verify checksums, and generate TCP server ACK bytes.</p>
+    </div>
+    <span class="privacy-pill">100% Browser-Local · Zero Server Uploads</span>
+  </div>
+
+  <DecoderWorkbench client:load initialProtocol="auto" />
+
+  <h2 class="section-h2">Protocol Decoders</h2>
+  <div class="card-grid">
+    {PROTOCOLS.map((p) => (
+      <a href={`/${p.slug}`} class="mini-card">
+        <strong>{p.name}</strong>
+        <span>{p.tagline}</span>
+        <span style="margin-top: 4px; color: var(--accent); font-weight: 600; font-family: var(--font-mono); font-size: 11px;">
+          {p.defaultPorts} · {p.checksumAlgo}
+        </span>
+      </a>
+    ))}
+  </div>
+
+  <h2 class="section-h2">Mini-Tools for Telematics & IoT Engineers</h2>
+  <div class="card-grid">
+    {MINI_TOOLS.map((t) => (
+      <a href={`/tools/${t.slug}`} class="mini-card">
+        <strong>{t.name}</strong>
+        <span>{t.tagline}</span>
+      </a>
+    ))}
+  </div>
+</Layout>

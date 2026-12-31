@@ -1,0 +1,42 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { AckBuilderTool, ChecksumTool, CoordsTool, FrameSplitterTool, HexInspectorTool } from "../../components/ToolViews";
+import { MINI_TOOLS, type ToolMeta } from "../../lib/tools/checksum";
+
+export function getStaticPaths() {
+  return MINI_TOOLS.map((meta) => ({
+    params: { tool: meta.slug },
+    props: { meta },
+  }));
+}
+
+interface Props {
+  meta: ToolMeta;
+}
+
+const { meta } = Astro.props;
+---
+
+<Layout title={meta.seoTitle} description={meta.seoDescription} currentPath={`/tools/${meta.slug}`}>
+  <div class="page-hero">
+    <div>
+      <h1>{meta.name}</h1>
+      <p>{meta.tagline}</p>
+    </div>
+    <span class="privacy-pill">100% Browser-Local</span>
+  </div>
+
+  {meta.slug === "checksum" && <ChecksumTool client:load />}
+  {meta.slug === "ack-builder" && <AckBuilderTool client:load />}
+  {meta.slug === "hex-inspector" && <HexInspectorTool client:load />}
+  {meta.slug === "frame-splitter" && <FrameSplitterTool client:load />}
+  {meta.slug === "coords" && <CoordsTool client:load />}
+
+  <h2 class="section-h2">More Tools</h2>
+  <div class="chip-row">
+    <a href="/" class="chip">Main Packet Decoder</a>
+    {MINI_TOOLS.filter((t) => t.slug !== meta.slug).map((t) => (
+      <a href={`/tools/${t.slug}`} class="chip">{t.name}</a>
+    ))}
+  </div>
+</Layout>

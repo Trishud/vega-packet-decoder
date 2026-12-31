@@ -1,0 +1,58 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { DecoderWorkbench } from "../components/DecoderWorkbench";
+import { PROTOCOLS } from "../lib/registry";
+import type { ProtocolMeta } from "../lib/types";
+
+export function getStaticPaths() {
+  return PROTOCOLS.map((meta) => ({
+    params: { slug: meta.slug },
+    props: { meta },
+  }));
+}
+
+interface Props {
+  meta: ProtocolMeta;
+}
+
+const { meta } = Astro.props;
+---
+
+<Layout title={meta.seoTitle} description={meta.seoDescription} currentPath={`/${meta.slug}`}>
+  <div class="page-hero">
+    <div>
+      <h1>{meta.name} Packet Decoder</h1>
+      <p>{meta.tagline}</p>
+    </div>
+    <span class="privacy-pill">Frame: {meta.checksumAlgo}</span>
+  </div>
+
+  <DecoderWorkbench client:load initialProtocol={meta.id} />
+
+  <section class="panel" style="margin-top: 16px;">
+    <div class="panel-head"><span class="panel-title">Frame Reference</span></div>
+    <div class="panel-body">
+      <div class="stat-strip" style="margin-bottom: 0;">
+        <div class="stat-card">
+          <div class="stat-label">Typical Ports</div>
+          <div class="stat-val" style="font-size: 13px;">{meta.defaultPorts}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Checksum</div>
+          <div class="stat-val" style="font-size: 13px;">{meta.checksumAlgo}</div>
+        </div>
+        <div class="stat-card" style="grid-column: span 2;">
+          <div class="stat-label">Frame Layout</div>
+          <div class="stat-val" style="font-size: 12px; word-break: break-all;">{meta.frameFormat}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-h2">Other Supported Protocols</h2>
+  <div class="chip-row">
+    {PROTOCOLS.filter((p) => p.id !== meta.id).map((p) => (
+      <a href={`/${p.slug}`} class="chip">{p.name}</a>
+    ))}
+  </div>
+</Layout>
