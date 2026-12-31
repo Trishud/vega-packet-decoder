@@ -1,4 +1,4 @@
-import { History, X } from "lucide-react";
+import { History, Pin, X } from "lucide-react";
 import { memo, useEffect, useState } from "react";
 import type { ProtocolId } from "../lib/types";
 
@@ -7,10 +7,20 @@ export interface HistoryEntry {
   protocol: ProtocolId;
   packetType: string;
   ts: number;
+  pinned?: boolean;
 }
 
 const STORAGE_KEY = "vega_decoder_history_v1";
 const MAX_ITEMS = 8;
+
+function persistHistory(items: HistoryEntry[]): HistoryEntry[] {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage quota / private mode
+  }
+  return items;
+}
 
 export function loadHistory(): HistoryEntry[] {
   if (typeof window === "undefined") return [];
@@ -24,24 +34,22 @@ export function loadHistory(): HistoryEntry[] {
   }
 }
 
-export function saveHistoryEntry(entry: Omit<HistoryEntry, "ts">): HistoryEntry[] {
+export function saveHistoryEntry(entry: Omit<HistoryEntry, "ts" | "pinned">): HistoryEntry[] {
   const prev = loadHistory();
   const trimmed = entry.input.trim();
   if (!trimmed || trimmed.length > 4000) return prev;
-  const next: HistoryEntry[] = [
-    { ...entry, input: trimmed, ts: Date.now() },
-    ...prev.filter((h) => h.input !== trimmed),
-  ].slice(0, MAX_ITEMS);
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // ignore storage quota / private mode
-  }
-  return next;
+  const existing = prev.find((h) => h.input === trimmed);
+  const pinned = prev.filter((h) => h.pinned && h.input !== trimmed);
+  const unpinned = prev.filter((h) => !h.pinned && h.input !== trimmed);
+  const record: HistoryEntry = { ...entry, input: trimmed, ts: Date.now(), pinned: existing?.pinned };
+  const next = record.pinned
+    ? [record, ...pinned, ...unpinned].slice(0, MAX_ITEMS)
+    : [...pinned, record, ...unpinned].slice(0, MAX_ITEMS);
+  return persistHistory(next);
 }
 
 interface Props {
-  latest: Omit<HistoryEntry, "ts"> | null;
+  latest: Omit<HistoryEntry, "ts" | "pinned"> | null;
   filterProtocol?: ProtocolId;
   onSelect: (input: string, protocol: ProtocolId) => void;
 }
@@ -64,13 +72,15 @@ export const RecentHistory = memo(function RecentHistory({ latest, filterProtoco
   const visibleItems = filterProtocol ? items.filter((h) => h.protocol === filterProtocol) : items;
   if (visibleItems.length === 0) return null;
 
+  const togglePin = (input: string) => {
+    const next = items.map((h) => (h.input === input ? { ...h, pinned: !h.pinned } : h));
+    next.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.ts - a.ts);
+    setItems(persistHistory(next));
+  };
+
   const clear = () => {
-    setItems([]);
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
+    const kept = items.filter((h) => h.pinned);
+    setItems(persistHistory(kept));
   };
 
   return (
@@ -79,21 +89,32 @@ export const RecentHistory = memo(function RecentHistory({ latest, filterProtoco
         <History size={12} aria-hidden="true" /> Recent:
       </span>
       {visibleItems.map((h) => (
-        <button
-          key={h.input}
-          type="button"
-          className="chip"
-          title={h.input.slice(0, 100)}
-          onClick={() => onSelect(h.input, h.protocol)}
-        >
-          {h.protocol.toUpperCase()} · {h.packetType}
-        </button>
+        <span key={h.input} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+          <button
+            type="button"
+            className={`chip ${h.pinned ? "active" : ""}`}
+            title={h.input.slice(0, 100)}
+            onClick={() => onSelect(h.input, h.protocol)}
+          >
+            {h.protocol.toUpperCase()} · {h.packetType}
+          </button>
+          <button
+            type="button"
+            className="chip"
+            style={{ padding: "3px 5px" }}
+            aria-label={h.pinned ? "Unpin favorite" : "Pin as favorite"}
+            title={h.pinned ? "Unpin favorite" : "Pin favorite"}
+            onClick={() => togglePin(h.input)}
+          >
+            <Pin size={10} aria-hidden="true" style={{ opacity: h.pinned ? 1 : 0.55 }} />
+          </button>
+        </span>
       ))}
       <button
         type="button"
         className="chip"
-        aria-label="Clear recent history"
-        title="Clear local history"
+        aria-label="Clear unpinned history"
+        title="Clear unpinned history"
         onClick={clear}
         style={{ padding: "3px 6px" }}
       >

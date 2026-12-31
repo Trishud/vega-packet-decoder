@@ -1,9 +1,14 @@
 # Worklog — vega-packet-decoder
 
 ## Parked TODOs
-- Field-Tech Mobile / QR Share Mode (compact yard debugging view with QR code for `#proto=&p=` link & pinned favorites).
 - Optional: relax Cloudflare zone-level AI Crawl Control on `trishud.com` if `GPTBot`/`ClaudeBot` indexing is desired.
-- Optional: publish `src/lib/` pure-TS decoders as `npx vega-decode` CLI / npm package.
+- Optional: publish `vega-decode` to npm (`npm publish`) under Trishud org once ready.
+
+## 2026-12-31 — Phase 7: Offline QR Share, Pinned Favorites & Standalone `vega-decode` CLI
+- **Offline QR Share:** Added `src/components/QrShareButton.tsx` (uses `qrcode` locally via dynamic import inside a native `<dialog>` — zero external QR API leaks) wired into `DecoderWorkbench.tsx`.
+- **Pinned Favorites:** Upgraded `src/components/RecentHistory.tsx` so installers can pin/unpin favorite packets in `localStorage`; clearing unpinned history preserves pinned favorites.
+- **Standalone CLI (`vega-decode`):** Added `src/cli/vega-decode.ts` + `scripts/build-cli.mjs` (Vite SSR/ESM bundle → executable `dist-cli/vega-decode.mjs`), wired to `bin.vega-decode` and `npm run build:cli` supporting args, stdin pipe, `--proto`, and `--json`.
+- **Verification:** `npm test` (18/18), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (25 pages), `npm run build:cli` + live CLI decode check, live QR dialog check on `decoder.trishud.com`.
 
 ## 2026-12-31 — Scrollbar Layout Shift Fix
 - **Fix:** Added `html { scrollbar-gutter: stable; }` in `src/styles/global.css` so switching between tall pages (`/` = 1890px) and viewport-height pages (`/tools/bench/` = 768px) no longer shifts centered layout right when the vertical scrollbar disappears.

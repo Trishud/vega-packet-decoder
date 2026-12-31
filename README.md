@@ -37,7 +37,15 @@ npm install
 npm test
 npm run typecheck
 npm run build
-npm run deploy   # Cloudflare Pages (manual local deploy, no GitHub Actions)
+npm run build:cli   # Builds standalone dist-cli/vega-decode.mjs
+npm run deploy      # Cloudflare Pages (manual local deploy, no GitHub Actions)
+```
+
+## CLI (`vega-decode`)
+```bash
+npm run build:cli
+node dist-cli/vega-decode.mjs "78780d0103551721017896990f45f68d0d0a"
+echo '78780a13440604000204279e800d0a' | node dist-cli/vega-decode.mjs --json
 ```
 
 ## Contact

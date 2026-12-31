@@ -5,6 +5,7 @@ import type { DecodedField, ProtocolId } from "../lib/types";
 import { ByteMapPanel } from "./ByteMapPanel";
 import { CopyButton } from "./CopyButton";
 import { BmsCellPanel, LocationStrip } from "./PacketSummaryPanels";
+import { QrShareButton } from "./QrShareButton";
 import { RecentHistory } from "./RecentHistory";
 
 interface Props {
@@ -143,6 +144,7 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
                   ))}
                 </select>
                 <CopyButton value={shareUrl} label="Share Link" ariaLabel="Copy shareable hash link" />
+                <QrShareButton url={shareUrl} />
                 {rawInput.trim() && (
                   <a
                     className="btn"
