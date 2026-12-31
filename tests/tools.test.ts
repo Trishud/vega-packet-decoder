@@ -4,6 +4,7 @@ import { computeAllChecksums } from "../src/lib/tools/checksum";
 import { buildGt06Command, buildJt808TextCommand, buildTeltonikaCodec12 } from "../src/lib/tools/commandBuilder";
 import { convertCoords, haversineKmAndBearing } from "../src/lib/tools/coords";
 import { diffPackets } from "../src/lib/tools/diff";
+import { DEFAULT_ENCODER_INPUT, encodePacket } from "../src/lib/tools/encoder";
 import { analyzeLogText, recordsToCsv } from "../src/lib/tools/logAnalyzer";
 import { inspectHexBytes } from "../src/lib/tools/inspector";
 import { runJt808Escape } from "../src/lib/tools/jt808Escape";
@@ -129,5 +130,23 @@ describe("mini-tools", () => {
     expect(out.stats.gpsPoints).toBe(3);
     const csv = recordsToCsv(out.records);
     expect(csv.split("\n").length).toBe(5);
+  });
+
+  it("round-trips all encoded packets through decodePacket with valid checksums", () => {
+    for (const proto of ["gt06", "ais140", "jt808", "teltonika", "bms"] as const) {
+      const enc = encodePacket(proto, DEFAULT_ENCODER_INPUT);
+      const dec = decodePacket(enc.output, enc.protocol);
+      expect(dec.ok, `${proto} decode failed`).toBe(true);
+      if (dec.ok) {
+        expect(dec.packet.checksum?.valid, `${proto} checksum invalid`).toBe(true);
+        if (proto === "bms") {
+          expect(dec.packet.bms?.packVoltageV).toBeCloseTo(DEFAULT_ENCODER_INPUT.packVoltageV, 1);
+          expect(dec.packet.bms?.socPct).toBeCloseTo(DEFAULT_ENCODER_INPUT.socPct, 1);
+        } else {
+          expect(dec.packet.location?.lat).toBeCloseTo(DEFAULT_ENCODER_INPUT.lat, 4);
+          expect(dec.packet.location?.lon).toBeCloseTo(DEFAULT_ENCODER_INPUT.lon, 4);
+        }
+      }
+    }
   });
 });

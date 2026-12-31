@@ -112,6 +112,22 @@ export const MINI_TOOLS: ToolMeta[] = [
     seoTitle: "GPS Bulk Log Analyzer & Route Replay — Offline Web Worker Tool",
     seoDescription: "Drag-and-drop multi-protocol GPS logs to decode thousands of frames in a browser Web Worker with CRC stats, GPS jump detection, CSV export, and Leaflet route replay.",
   },
+  {
+    slug: "encoder",
+    name: "Packet Encoder / Builder",
+    shortName: "Encoder",
+    tagline: "Generate valid GT06, AIS-140, JT808, Teltonika Codec 8 & Daly BMS frames from editable fields for staging replay & QA.",
+    seoTitle: "GPS & BMS Packet Encoder — Build Valid GT06, AIS-140 & JT808 Frames",
+    seoDescription: "Build valid hex and ASCII test packets for GT06, AIS-140, JT808, Teltonika Codec 8, and Daly Smart BMS with exact checksums in your browser.",
+  },
+  {
+    slug: "bench",
+    name: "Live Bench (Web Serial / WS)",
+    shortName: "Bench",
+    tagline: "Stream and decode live frames from USB-UART Daly/JBD BMS packs, GPS trackers, local WebSockets, or demo stream.",
+    seoTitle: "Live GPS & EV BMS Web Serial Decoder — Real-Time Bench Console",
+    seoDescription: "Connect directly to USB-UART Daly/JBD EV BMS or GPS trackers via Web Serial API or local WebSocket to decode live frames in Chrome.",
+  },
 ];
 
 export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok: true; byteCount: number; rows: ChecksumRow[] } | { ok: false; error: string } {

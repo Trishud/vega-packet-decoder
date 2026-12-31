@@ -4,6 +4,8 @@ import { AckBuilderTool, ChecksumTool, CoordsTool, FrameSplitterTool, HexInspect
 import { CommandBuilderTool, Jt808EscapeTool } from "../../components/Phase2ToolViews";
 import { DiffToolView } from "../../components/DiffToolView";
 import { LogAnalyzerView } from "../../components/LogAnalyzerView";
+import { EncoderToolView } from "../../components/EncoderToolView";
+import { BenchToolView } from "../../components/BenchToolView";
 import { MINI_TOOLS, type ToolMeta } from "../../lib/tools/checksum";
 
 export function getStaticPaths() {
@@ -38,6 +40,8 @@ const { meta } = Astro.props;
   {meta.slug === "command-builder" && <CommandBuilderTool client:load />}
   {meta.slug === "diff" && <DiffToolView client:load />}
   {meta.slug === "log-analyzer" && <LogAnalyzerView client:load />}
+  {meta.slug === "encoder" && <EncoderToolView client:load />}
+  {meta.slug === "bench" && <BenchToolView client:load />}
 
   <h2 class="section-h2">More Tools</h2>
   <div class="chip-row">

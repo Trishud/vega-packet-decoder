@@ -1,5 +1,10 @@
 # Worklog — vega-packet-decoder
 
+## 2026-12-31 — Phase 5: Packet Encoder & Live Web Serial Bench Mode
+- **Packet Encoder (`/tools/encoder`):** Added pure-TS `src/lib/tools/encoder.ts` + `EncoderToolView.tsx` generating valid GT06 (`0x22`), AIS-140 (`$PVT`), JT808 (`0x0200`), Teltonika (Codec 8), and Daly BMS (`0x90`) test frames with exact checksums, location presets, copy button, and one-click "Verify in Decoder" link.
+- **Live Bench Mode (`/tools/bench`):** Added `BenchToolView.tsx` supporting Web Serial API (USB-UART Daly/JBD BMS + GPS with baud selector and TX poll buttons), local WebSocket bridges, demo stream mode, and live BMS cell bar chart reusing `BmsCellPanel`.
+- **Verification:** `npm test` (17/17, including round-trip encode→decode checks across all 5 protocols), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (24 pages + robots/sitemap/llms).
+
 ## 2026-12-31 — Phase 4: Bit-Level Diff, Web Worker Log Analyzer & Route Replay Map
 - **Bit-Level Diff & Send-to-Diff:** Upgraded `src/lib/tools/diff.ts` + `DiffToolView.tsx` with `xorMask`/`flippedBits` binary register diff table and `#a=`/`#b=` hash hydration; added **Diff** action button in `DecoderWorkbench.tsx`.
 - **Bulk Log Analyzer (`/tools/log-analyzer`):** Added pure-TS `src/lib/tools/logAnalyzer.ts`, module Web Worker `src/lib/workers/logWorker.ts`, and `LogAnalyzerView.tsx` supporting drag-and-drop `.log`/`.txt`/`.csv` uploads, multi-protocol extraction (Traccar/tcpdump prefixed lines + concatenated hex), CRC stats, GPS zero-coord & speed-jump anomalies, filters, pagination, and CSV/JSON export.
