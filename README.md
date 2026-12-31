@@ -1,4 +1,6 @@
-# Vega Packet Decoder (`decoder.trishud.com`)
+# Vega Packet Decoder (`decoder.vegagps.com`)
+
+Also accessible at `decoder.trishud.com` (canonical: `https://decoder.vegagps.com`).
 
 100% browser-local GPS, AIS-140, Cargo E-Lock, and EV BMS packet debugger + telematics utility suite built by **Trishud Enterprises**.
 

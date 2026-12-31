@@ -3,11 +3,11 @@ import { PROTOCOLS, SAMPLE_PACKETS } from "../lib/registry";
 import { MINI_TOOLS } from "../lib/tools/checksum";
 
 export const GET: APIRoute = () => {
-  const base = "https://decoder.trishud.com";
+  const base = "https://decoder.vegagps.com";
   const lines: string[] = [
     "# Vega Packet Decoder — Full Technical Reference",
     "",
-    "100% client-side TypeScript packet debugger hosted at https://decoder.trishud.com (MIT License, Trishud Enterprises).",
+    "100% client-side TypeScript packet debugger hosted at https://decoder.vegagps.com (MIT License, Trishud Enterprises).",
     "Privacy guarantee: all hex/ASCII parsing executes inside the user's browser; shareable links store payloads solely in the URL hash fragment (`#proto=...&p=...`).",
     "",
     "## Protocol Specifications",

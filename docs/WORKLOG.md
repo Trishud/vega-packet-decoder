@@ -4,6 +4,9 @@
 - Optional: relax Cloudflare zone-level AI Crawl Control on `trishud.com` if `GPTBot`/`ClaudeBot` indexing is desired.
 - Optional: publish `vega-decode` to npm (`npm publish`) under Trishud org once ready.
 
+## 2026-12-31 — Primary Canonical Domain: `decoder.vegagps.com`
+- **What:** Attached proxied CNAME + Cloudflare Pages custom domain `decoder.vegagps.com` (TLS active alongside `decoder.trishud.com`), updated canonical, `astro.config.mjs` `site`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `og.png`, README, and GitHub homepage to `https://decoder.vegagps.com`. Both domains stay live HTTP `200` with canonical pointing to `decoder.vegagps.com`.
+
 ## 2026-12-31 — Phase 7: Offline QR Share, Pinned Favorites & Standalone `vega-decode` CLI
 - **Offline QR Share:** Added `src/components/QrShareButton.tsx` (uses `qrcode` locally via dynamic import inside a native `<dialog>` — zero external QR API leaks) wired into `DecoderWorkbench.tsx`.
 - **Pinned Favorites:** Upgraded `src/components/RecentHistory.tsx` so installers can pin/unpin favorite packets in `localStorage`; clearing unpinned history preserves pinned favorites.

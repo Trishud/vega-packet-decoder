@@ -13,8 +13,8 @@ interface Props {
 const { title, description, currentPath = "/", jsonLd, noindex = false } = Astro.props;
 const normPath = (p: string) => (p === "/" ? "/" : `${p.replace(/\/+$/, "")}/`);
 const normalizedPath = normPath(currentPath);
-const canonicalUrl = new URL(normalizedPath, "https://decoder.trishud.com").toString();
-const ogImageUrl = "https://decoder.trishud.com/og.png";
+const canonicalUrl = new URL(normalizedPath, "https://decoder.vegagps.com").toString();
+const ogImageUrl = "https://decoder.vegagps.com/og.png";
 
 const appSchema: Record<string, unknown> = {
   "@context": "https://schema.org",
@@ -58,7 +58,7 @@ const navLinks = [
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://decoder.trishud.com/llms.txt" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://decoder.vegagps.com/llms.txt" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#002467" />

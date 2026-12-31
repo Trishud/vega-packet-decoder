@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 
 export default defineConfig({
-  site: "https://decoder.trishud.com",
+  site: "https://decoder.vegagps.com",
   output: "static",
   prefetch: {
     prefetchAll: true,

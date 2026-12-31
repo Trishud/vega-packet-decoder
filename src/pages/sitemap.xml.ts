@@ -3,7 +3,7 @@ import { PROTOCOLS } from "../lib/registry";
 import { MINI_TOOLS } from "../lib/tools/checksum";
 
 export const GET: APIRoute = () => {
-  const base = "https://decoder.trishud.com";
+  const base = "https://decoder.vegagps.com";
   const lastmod = new Date().toISOString().slice(0, 10);
   const paths = [
     { loc: "/", priority: "1.0" },
