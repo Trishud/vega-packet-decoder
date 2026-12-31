@@ -17,7 +17,7 @@ Nothing pasted into this app is ever uploaded to a server. Shareable links store
 - **Jointech JT701 E-Lock** — Binary (`$..)`, `0x3D` unescaping) & ASCII (`(..)`)
 - **Jointech JT709A E-Lock (JT808)** — `0x7E..0x7E` with `0x7D` unescaping, XOR BCC & `0x8001` ACK builder
 
-## Mini-Tools (11)
+## Mini-Tools (12)
 - `/tools/checksum` — CRC-ITU, CRC-16/IBM, CRC-16/KERMIT, CRC-16/Modbus, XOR BCC, NMEA/AIS-140 XOR, Daly 8-bit sum, JBD 16-bit checksum
 - `/tools/ack-builder` — Server ACK generator for GT06, Teltonika, JT808/JT709A, and Wialon IPS
 - `/tools/hex-inspector` — ASCII, int8/16/32 (BE/LE), float32, BCD/binary timestamps, and interactive bit flags
@@ -29,6 +29,7 @@ Nothing pasted into this app is ever uploaded to a server. Shareable links store
 - `/tools/log-analyzer` — Web Worker bulk `.log`/`.txt` analyzer with CRC stats, anomaly flags, CSV/JSON export & Leaflet route replay map
 - `/tools/encoder` — Reverse packet encoder / builder for GT06, AIS-140, JT808, Teltonika Codec 8 & Daly BMS frames
 - `/tools/bench` — Live Web Serial (USB-UART Daly/JBD BMS + GPS), local WebSocket & demo stream bench console
+- `/tools/forensics` — Multi-sample hex reverse-engineering mode (static/counter/changing map, CRC brute-forcer & timestamp/coord hints)
 
 ## Commands
 ```bash

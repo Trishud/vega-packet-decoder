@@ -3,7 +3,7 @@ import { diffPackets } from "../lib/tools/diff";
 
 export function DiffToolView() {
   const [pktA, setPktA] = useState("78780a13440604000204279e800d0a");
-  const [pktB, setPktB] = useState("78780a1346050300020428a3d80d0a");
+  const [pktB, setPktB] = useState("78780a13460503000204286d6d0d0a");
   const [onlyChanges, setOnlyChanges] = useState(false);
 
   // Hydrate #a=...&b=... when launched via "Send to Diff"
@@ -44,7 +44,7 @@ export function DiffToolView() {
             className="chip"
             onClick={() => {
               setPktA("78780a13440604000204279e800d0a");
-              setPktB("78780a1346050300020428a3d80d0a");
+              setPktB("78780a13460503000204286d6d0d0a");
             }}
           >
             GT06 HB Sample

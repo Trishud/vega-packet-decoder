@@ -1,5 +1,10 @@
 # Worklog — vega-packet-decoder
 
+## 2026-12-31 — Footer Spacing Fix & Phase 6: Hex Forensics Mode
+- **CSS Fix:** Fixed `main` vs `.container` cascade override in `src/styles/global.css` (`main.container { padding-block: 20px 44px; }` + `.site-footer { margin-top: 8px; padding: 20px 0; }`) so bottom card grids and panels have generous breathing room above the footer across every page.
+- **Hex Forensics (`/tools/forensics`):** Added pure-TS `src/lib/tools/forensics.ts` + `ForensicsToolView.tsx` analyzing 2+ unknown hex frames for static headers, `+1` rolling counters, changing payload bytes, 100%-match CRC/checksum brute-forcing (CRC-ITU/IBM/KERMIT/Modbus, XOR BCC, 8-bit sum, JBD 16-bit), and plausible BCD/binary timestamps & scaled coordinates.
+- **Verification:** `npm test` (18/18), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (25 pages + robots/sitemap/llms).
+
 ## 2026-12-31 — Phase 5: Packet Encoder & Live Web Serial Bench Mode
 - **Packet Encoder (`/tools/encoder`):** Added pure-TS `src/lib/tools/encoder.ts` + `EncoderToolView.tsx` generating valid GT06 (`0x22`), AIS-140 (`$PVT`), JT808 (`0x0200`), Teltonika (Codec 8), and Daly BMS (`0x90`) test frames with exact checksums, location presets, copy button, and one-click "Verify in Decoder" link.
 - **Live Bench Mode (`/tools/bench`):** Added `BenchToolView.tsx` supporting Web Serial API (USB-UART Daly/JBD BMS + GPS with baud selector and TX poll buttons), local WebSocket bridges, demo stream mode, and live BMS cell bar chart reusing `BmsCellPanel`.

@@ -128,6 +128,14 @@ export const MINI_TOOLS: ToolMeta[] = [
     seoTitle: "Live GPS & EV BMS Web Serial Decoder — Real-Time Bench Console",
     seoDescription: "Connect directly to USB-UART Daly/JBD EV BMS or GPS trackers via Web Serial API or local WebSocket to decode live frames in Chrome.",
   },
+  {
+    slug: "forensics",
+    name: "Hex Forensics & CRC Finder",
+    shortName: "Forensics",
+    tagline: "Paste 2+ unknown hex frames to highlight static headers, +1 counters, changing fields, candidate timestamps/coords, and brute-force CRCs.",
+    seoTitle: "Hex Packet Reverse-Engineering & CRC Brute-Force Tool Online",
+    seoDescription: "Reverse-engineer unknown GPS and IoT hex protocols locally in your browser: static vs rolling bytes, CRC-16/XOR finder, and timestamp/coordinate scan.",
+  },
 ];
 
 export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok: true; byteCount: number; rows: ChecksumRow[] } | { ok: false; error: string } {

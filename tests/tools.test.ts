@@ -5,6 +5,7 @@ import { buildGt06Command, buildJt808TextCommand, buildTeltonikaCodec12 } from "
 import { convertCoords, haversineKmAndBearing } from "../src/lib/tools/coords";
 import { diffPackets } from "../src/lib/tools/diff";
 import { DEFAULT_ENCODER_INPUT, encodePacket } from "../src/lib/tools/encoder";
+import { analyzeForensics } from "../src/lib/tools/forensics";
 import { analyzeLogText, recordsToCsv } from "../src/lib/tools/logAnalyzer";
 import { inspectHexBytes } from "../src/lib/tools/inspector";
 import { runJt808Escape } from "../src/lib/tools/jt808Escape";
@@ -104,7 +105,7 @@ describe("mini-tools", () => {
   it("diffs two packets at both byte and field levels", () => {
     const res = diffPackets(
       "78780a13440604000204279e800d0a",
-      "78780a1346050300020428a3d80d0a",
+      "78780a13460503000204286d6d0d0a",
     );
     expect(res.ok).toBe(true);
     if (res.ok) {
@@ -147,6 +148,18 @@ describe("mini-tools", () => {
           expect(dec.packet.location?.lon).toBeCloseTo(DEFAULT_ENCODER_INPUT.lon, 4);
         }
       }
+    }
+  });
+
+  it("identifies static/counter columns and brute-forces GT06 CRC-ITU", () => {
+    const res = analyzeForensics(
+      "78780a13440604000204279e800d0a\n78780a13460503000204286d6d0d0a",
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.columns[0].kind).toBe("static");
+      expect(res.columns[10].kind).toBe("counter");
+      expect(res.checksumHits.some((h) => h.algorithm === "CRC-ITU (X.25)" && h.rangeStart === 2 && h.trailerOffsetFromTail === 4)).toBe(true);
     }
   });
 });
