@@ -19,7 +19,7 @@ interface Props {
 const { meta } = Astro.props;
 ---
 
-<Layout title={`${meta.seoTitle} | Vega Packet Decoder`} description={meta.seoDescription} currentPath={`/tools/${meta.slug}`}>
+<Layout title={`${meta.name} — Vega Packet Decoder`} description={meta.seoDescription} currentPath={`/tools/${meta.slug}/`}>
   <div class="page-hero">
     <div>
       <h1>{meta.name}</h1>

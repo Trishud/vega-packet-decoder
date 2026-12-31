@@ -1,5 +1,9 @@
 # Worklog — vega-packet-decoder
 
+## 2026-12-31 — SEO & AI-Agent Readiness Fixes
+- **What:** Added real `src/pages/404.astro` (eliminating soft-404 HTTP 200 fallbacks), generated `1200×630` `public/og.png` + `og:image` + `twitter:card="summary_large_image"`, added `/llms.txt` (`src/pages/llms.txt.ts`) and `/llms-full.txt` (`src/pages/llms-full.txt.ts`) + `<link rel="alternate" type="text/plain">`, fixed `<link rel="canonical">` trailing-slash alignment to match `sitemap.xml`, and tightened page `<title>` & homepage meta description lengths (`≤ 65 ch` / `≤ 155 ch`).
+- **Verification:** `npm test` (15/15), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (21 pages + robots/sitemap/llms), live SEO & agent re-audit on `decoder.trishud.com`.
+
 ## 2026-12-31 — Phase 3: SEO, Packet Diff, PWA Offline Mode & Local History
 - **SEO & Discovery:** Added dynamic `sitemap.xml` (`src/pages/sitemap.xml.ts`), `robots.txt` (`src/pages/robots.txt.ts`), `SoftwareApplication` JSON-LD in `Layout.astro`, and protocol-specific `FAQPage` JSON-LD in `src/pages/[slug].astro`.
 - **Packet Diff Tool (`/tools/diff`):** Added pure-TS `src/lib/tools/diff.ts` and `src/components/DiffToolView.tsx` for byte-by-byte and decoded-field-by-field comparison with changed-only filter and sample presets.

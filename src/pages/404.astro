@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { PROTOCOLS } from "../lib/registry";
+import { MINI_TOOLS } from "../lib/tools/checksum";
+---
+
+<Layout
+  title="Page Not Found | Vega Packet Decoder"
+  description="The requested page could not be found. Browse Vega Packet Decoder protocols and telematics mini-tools."
+  currentPath="/404/"
+  noindex={true}
+>
+  <section class="panel" style="max-width: 720px; margin: 28px auto; text-align: center;">
+    <div class="panel-body" style="padding: 36px 24px;">
+      <div style="font-family: var(--font-mono); font-size: 38px; font-weight: 700; color: var(--brand-navy);">404</div>
+      <h1 style="font-family: var(--font-heading); font-size: 20px; color: var(--ink-primary); margin-top: 6px;">
+        Frame Not Found
+      </h1>
+      <p style="font-size: 13.5px; color: var(--ink-muted); margin: 8px 0 18px;">
+        That URL does not match any protocol decoder or mini-tool route.
+      </p>
+      <a href="/" class="btn btn-primary">Open Vega Packet Decoder</a>
+
+      <div style="margin-top: 24px; text-align: left;">
+        <div class="stat-label" style="margin-bottom: 6px;">Protocols</div>
+        <div class="chip-row" style="margin-top: 0;">
+          {PROTOCOLS.map((p) => (
+            <a href={`/${p.slug}/`} class="chip">{p.shortName}</a>
+          ))}
+        </div>
+        <div class="stat-label" style="margin: 14px 0 6px;">Mini-Tools</div>
+        <div class="chip-row" style="margin-top: 0;">
+          {MINI_TOOLS.map((t) => (
+            <a href={`/tools/${t.slug}/`} class="chip">{t.shortName}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
