@@ -144,6 +144,15 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
                   ))}
                 </select>
                 <CopyButton value={shareUrl} label="Share Link" ariaLabel="Copy shareable hash link" />
+                <CopyButton
+                  value={
+                    shareUrl
+                      ? `<iframe src="${shareUrl.split(/[?#]/)[0]}?embed=1#${shareUrl.split("#")[1] ?? ""}" width="100%" height="560" style="border:1px solid #e2e8f0;border-radius:12px;" loading="lazy"></iframe>`
+                      : ""
+                  }
+                  label="Embed"
+                  ariaLabel="Copy embeddable iframe snippet"
+                />
                 <QrShareButton url={shareUrl} />
                 {rawInput.trim() && (
                   <a

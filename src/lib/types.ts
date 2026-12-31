@@ -14,7 +14,10 @@ export type ProtocolId =
   | "eview"
   | "kingwo"
   | "topin"
-  | "vmob";
+  | "vmob"
+  | "queclink"
+  | "tk103"
+  | "meitrack";
 
 export type FieldCategory =
   | "framing"

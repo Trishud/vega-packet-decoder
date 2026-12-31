@@ -20,7 +20,7 @@ export const GET: APIRoute = () => {
     "",
     "## Deep-Link Format (Zero Server Upload)",
     `Link directly to any decoded packet using the URL fragment: \`${base}/#proto=<protocol_id>&p=<raw_hex_or_ascii>\``,
-    "Example protocol IDs: `ais140`, `gt06`, `concoxv5`, `jimi`, `teltonika`, `ruptela`, `wialonips`, `jt808`, `bms`, `jt701`, `jt709a`, `elitech`, `eview`, `kingwo`, `topin`, `vmob`.",
+    "Example protocol IDs: `ais140`, `gt06`, `concoxv5`, `jimi`, `teltonika`, `ruptela`, `wialonips`, `jt808`, `bms`, `jt701`, `jt709a`, `elitech`, `eview`, `kingwo`, `topin`, `vmob`, `queclink`, `tk103`, `meitrack`.",
     "",
     "## Supported Protocols",
     ...PROTOCOLS.map((p) => `- [${p.name}](${base}/${p.slug}/): ${p.tagline} (Ports: ${p.defaultPorts}; Checksum: ${p.checksumAlgo})`),

@@ -148,4 +148,25 @@ export const SAMPLE_PACKETS: SamplePacket[] = [
     input: "VM{\"t\":\"P\",\"lat\":28.614,\"lon\":77.2091,\"spd\":32.5,\"hdg\":120,\"ts\":\"2026-08-15T05:46:11.720Z\",\"alt\":220,\"acc\":5,\"bat\":88,\"accel\":{\"x\":0.1,\"y\":9.78,\"z\":0.81},\"net\":\"wifi\",\"chg\":false}",
     description: "Vega Mobile JSON-over-TCP position packet (Delhi area)",
   },
+  {
+    id: "queclink-gtfri",
+    label: "Queclink GTFRI",
+    protocol: "queclink",
+    input: "+RESP:GTFRI,060100,860000000000001,GV300,0,10,1,1,42.5,180,215.0,77.209021,28.613939,20260815102030,0404,0010,107B,FEA7,00,12345.6,12:34:56,100,20260815102031,0042$",
+    description: "Queclink +RESP:GTFRI location report with cell tower & +SACK count",
+  },
+  {
+    id: "tk103-tracker",
+    label: "Coban TK103",
+    protocol: "tk103",
+    input: "imei:860000000000001,tracker,260815102030,,F,102030.000,A,2836.8363,N,07712.5413,E,18.5,120;",
+    description: "Coban / TK103 ASCII tracker packet (Delhi area)",
+  },
+  {
+    id: "meitrack-aaa",
+    label: "Meitrack AAA",
+    protocol: "meitrack",
+    input: "$$A86,860000000000001,AAA,35,28.613939,77.209021,260815102030,A,11,24,48,180,0.9,215,123456*02",
+    description: "Meitrack $$ AAA location report with valid *02 additive checksum",
+  },
 ];

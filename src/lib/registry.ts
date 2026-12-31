@@ -10,8 +10,11 @@ import { decodeJt701 } from "./decoders/jt701";
 import { decodeJt709a } from "./decoders/jt709a";
 import { decodeJt808 } from "./decoders/jt808";
 import { decodeKingwo } from "./decoders/kingwo";
+import { decodeMeitrack } from "./decoders/meitrack";
+import { decodeQueclink } from "./decoders/queclink";
 import { decodeRuptela } from "./decoders/ruptela";
 import { decodeTeltonika } from "./decoders/teltonika";
+import { decodeTk103 } from "./decoders/tk103";
 import { decodeTopin } from "./decoders/topin";
 import { decodeVmob } from "./decoders/vmob";
 import { decodeWialonIps } from "./decoders/wialonips";
@@ -307,6 +310,60 @@ export const PROTOCOLS: ProtocolMeta[] = [
       pitch: "Turn any Android or iOS handset into a fleet tracker with VegaGPS mobile tracking.",
     },
   },
+  {
+    id: "queclink",
+    slug: "queclink-decoder",
+    name: "Queclink (@Track GL / GV)",
+    shortName: "Queclink",
+    mode: "ascii",
+    defaultPorts: "TCP 5004",
+    tagline: "Parse +RESP, +BUFF & +ACK Queclink frames (GTFRI, GTERI, GTIGN, GTALM) with GPS, cell tower & +SACK builder.",
+    seoTitle: "Queclink Packet Decoder Online — @Track GL200, GL300 & GV300 Parser",
+    seoDescription: "Decode Queclink +RESP:GTFRI / GTERI / GTALM / GTIGN ASCII packets locally in your browser with coordinates and +SACK response generation.",
+    frameFormat: "+RESP:GTFRI,<ver>,<imei>,<name>,...,<spd>,<az>,<alt>,<lon>,<lat>,<utc>,...,<cnt>$",
+    checksumAlgo: "None (+SACK count echo)",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Running Queclink GV300/GL300 fleets? Stream live ignition, geofence & driver ID telemetry to VegaGPS.",
+    },
+  },
+  {
+    id: "tk103",
+    slug: "tk103-decoder",
+    name: "Coban / TK103 (GPS103)",
+    shortName: "TK103",
+    mode: "ascii",
+    defaultPorts: "TCP 5001 / 5002",
+    tagline: "Decode Coban GPS103/TK103 login (##,imei:...), keepalive heartbeats & tracker/alarm ASCII packets.",
+    seoTitle: "Coban TK103 / GPS103 Packet Decoder Online — Free ASCII Tracker Parser",
+    seoDescription: "Decode Coban TK103 and GPS103 ASCII tracker frames (imei:...,tracker,..., help me, ## login) locally in your browser with coordinates and LOAD/ON ACKs.",
+    frameFormat: "imei:<15d>,<evt>,<yymmddhhmmss>,...,F,<hhmmss>,A,<lat>,<N|S>,<lon>,<E|W>,<spd>,<crs>;",
+    checksumAlgo: "None (ASCII delimiter ;)",
+    funnelTarget: {
+      label: "VegaGPS Platform",
+      url: "https://vegagps.com",
+      pitch: "Migrating Coban TK103 / GPS103 trackers off legacy servers? Connect directly to VegaGPS.",
+    },
+  },
+  {
+    id: "meitrack",
+    slug: "meitrack-decoder",
+    name: "Meitrack (MVT / T-Series)",
+    shortName: "Meitrack",
+    mode: "ascii",
+    defaultPorts: "TCP 5020",
+    tagline: "Parse Meitrack $$<flag><len> GPRS frames (AAA events, GPS, GSM, HDOP, mileage) with 8-bit sum checksum.",
+    seoTitle: "Meitrack Packet Decoder Online — MVT340, T1, T333 & T366 Parser",
+    seoDescription: "Decode Meitrack $$ GPRS ASCII packets (AAA event codes, coordinates, HDOP, mileage) locally in your browser with *XX additive checksum check.",
+    frameFormat: "$$<FLAG><LEN>,<IMEI>,AAA,<EVT>,<LAT>,<LON>,<YYMMDDHHMMSS>,<A|V>,...*<SUM>",
+    checksumAlgo: "8-bit Additive Sum (*XX)",
+    funnelTarget: {
+      label: "TeleBridge API",
+      url: "https://telebridge.trishud.com",
+      pitch: "Forward Meitrack MVT/T-Series telemetry into clean JSON webhooks or 3PL feeds with TeleBridge.",
+    },
+  },
 ];
 
 export const PROTOCOL_BY_ID: Record<ProtocolId, ProtocolMeta> = Object.fromEntries(
@@ -317,7 +374,9 @@ export function detectProtocol(rawInput: string): ProtocolId | null {
   const trimmed = rawInput.trim();
   if (!trimmed) return null;
 
-  if (trimmed.startsWith("$")) return "ais140";
+  if (trimmed.startsWith("$")) return trimmed.startsWith("$$") ? "meitrack" : "ais140";
+  if (/^\+(RESP|BUFF|ACK):GT/.test(trimmed)) return "queclink";
+  if ((trimmed.startsWith("##,imei:") || trimmed.startsWith("imei:") || /^\d{15};$/.test(trimmed)) && trimmed.endsWith(";")) return "tk103";
   if (trimmed.startsWith("*HQ") && trimmed.endsWith("#")) return "kingwo";
   if (/^VM\s*\{/.test(trimmed)) return "vmob";
   if (/^#[A-Z]{1,3}#/.test(trimmed)) return "wialonips";
@@ -425,5 +484,11 @@ export function decodePacket(rawInput: string, forcedProtocol?: ProtocolId | "au
       return decodeTopin(trimmed);
     case "vmob":
       return decodeVmob(trimmed);
+    case "queclink":
+      return decodeQueclink(trimmed);
+    case "tk103":
+      return decodeTk103(trimmed);
+    case "meitrack":
+      return decodeMeitrack(trimmed);
   }
 }

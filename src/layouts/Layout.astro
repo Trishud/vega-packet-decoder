@@ -84,6 +84,14 @@ const navLinks = [
       rel="stylesheet"
     />
     <ClientRouter />
+    <script is:inline>
+      function syncEmbedClass() {
+        const isEmbed = new URLSearchParams(location.search).get("embed") === "1";
+        document.documentElement.classList.toggle("is-embed", isEmbed);
+      }
+      syncEmbedClass();
+      document.addEventListener("astro:page-load", syncEmbedClass);
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -119,6 +127,9 @@ const navLinks = [
     <main class="container">
       <slot />
     </main>
+    <div class="embed-badge">
+      <a href="https://decoder.vegagps.com/" target="_blank" rel="noopener noreferrer">Open in Vega Packet Decoder →</a>
+    </div>
 
     <footer class="site-footer">
       <div class="container footer-inner">

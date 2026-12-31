@@ -215,6 +215,35 @@ describe("protocol auto-detection and decoders", () => {
     }
   });
 
+  it("decodes global expansion protocols: queclink, tk103, meitrack", () => {
+    const qc = decodePacket("+RESP:GTFRI,060100,860000000000001,GV300,0,10,1,1,42.5,180,215.0,77.209021,28.613939,20260815102030,0404,0010,107B,FEA7,00,12345.6,12:34:56,100,20260815102031,0042$");
+    expect(qc.ok).toBe(true);
+    if (qc.ok) {
+      expect(qc.packet.protocol).toBe("queclink");
+      expect(qc.packet.location?.lat).toBeCloseTo(28.613939, 5);
+      expect(qc.packet.expectedAck?.ascii).toBe("+SACK:GTFRI,060100,0042$");
+    }
+
+    const tk = decodePacket("imei:860000000000001,tracker,260815102030,,F,102030.000,A,2836.8363,N,07712.5413,E,18.5,120;");
+    expect(tk.ok).toBe(true);
+    if (tk.ok) {
+      expect(tk.packet.protocol).toBe("tk103");
+      expect(tk.packet.imei).toBe("860000000000001");
+      expect(tk.packet.location?.lat).toBeCloseTo(28.613938, 4);
+    }
+
+    const tkLogin = decodePacket("##,imei:860000000000001,A;");
+    expect(tkLogin.ok && tkLogin.packet.protocol === "tk103" && tkLogin.packet.expectedAck?.ascii === "LOAD").toBe(true);
+
+    const mt = decodePacket("$$A86,860000000000001,AAA,35,28.613939,77.209021,260815102030,A,11,24,48,180,0.9,215,123456*02");
+    expect(mt.ok).toBe(true);
+    if (mt.ok) {
+      expect(mt.packet.protocol).toBe("meitrack");
+      expect(mt.packet.checksum?.valid).toBe(true);
+      expect(mt.packet.location?.satellites).toBe(11);
+    }
+  });
+
   it("ensures all bundled SAMPLE_PACKETS auto-detect and decode cleanly", () => {
     for (const s of SAMPLE_PACKETS) {
       const res = decodePacket(s.input, s.protocol);

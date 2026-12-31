@@ -6,7 +6,7 @@ Also accessible at `decoder.trishud.com` (canonical: `https://decoder.vegagps.co
 
 Nothing pasted into this app is ever uploaded to a server. Shareable links store payloads exclusively in the URL hash (`#proto=...&p=...`).
 
-## Supported Protocols (16)
+## Supported Protocols (19)
 - **AIS-140 (India VLTD)** — `$LGN`, `$NMP`, `$NRM`, `$PVT`, `$HLP`, `$EPB`, `$EMR`, `$ALT` + NMEA XOR checksum
 - **GT06 (Concox / Jimi)** — `0x7878` / `0x7979` login, heartbeat, GPS/LBS, alarm, time sync + CRC-ITU & ACK builder
 - **Concox V5 (4G Extended)** — `0xA0`, `0xA1`, `0xA4`, `0x94`, `0x15`/`0x21` with 4-byte LAC/CellID & CRC-ITU
@@ -23,6 +23,9 @@ Nothing pasted into this app is ever uploaded to a server. Shareable links store
 - **Kingwo (MT / LT `*HQ`)** — Standard comma (`V1–V6`) & compact `&A/&B/&V/&R` GPS frames + `Y`-ACK builder
 - **Topin / 365GPS (G10 / ZX302)** — CRC-free `0x7878` login, GPS (`0x10`/`0x11`), status (`0x13`) & WiFi/LBS frames
 - **Vega Mobile (VMOB JSON)** — `VM<json>\n` mobile tracker login (`L`), position (`P`), heartbeat (`H`) & alarm (`A`)
+- **Queclink (@Track GL / GV)** — `+RESP`, `+BUFF`, `+ACK` (`GTFRI`, `GTERI`, `GTIGN`, `GTALM`) + cell tower & `+SACK` builder
+- **Coban / TK103 (GPS103)** — Login (`##,imei:...`), keepalive heartbeat, tracker & alarm ASCII frames + `LOAD`/`ON` ACKs
+- **Meitrack (MVT / T-Series)** — `$$<flag><len>` GPRS frames (`AAA` events, GPS, GSM, HDOP, mileage) + `*XX` additive checksum
 
 ## Mini-Tools (13)
 - `/tools/checksum` — CRC-ITU, CRC-16/IBM, CRC-16/KERMIT, CRC-16/Modbus, CRC-16/XMODEM, XOR BCC, NMEA/AIS-140 XOR, Daly 8-bit sum, JBD 16-bit checksum + **1-click Fix Checksum**

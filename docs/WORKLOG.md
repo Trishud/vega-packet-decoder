@@ -3,6 +3,11 @@
 ## Parked TODOs
 - Post ready-to-use Show HN / `r/embedded` / `r/IoT` launch announcements once approved.
 
+## 2026-12-31 — Phase 9: GitHub Topics, Embed Mode (`?embed=1`) & 3 Global GPS Decoders (19 Total)
+- **GitHub Topics:** Added 12 discovery topics (`ais-140`, `bms`, `can-bus`, `cli`, `gps`, `gt06`, `hex-decoder`, `iot`, `jt808`, `telematics`, `teltonika`, `typescript`) on `Trishud/vega-packet-decoder`.
+- **Embeddable Widget (`?embed=1`):** Added pre-paint & View-Transition-safe `html.is-embed` mode (`Layout.astro`, `global.css`) hiding header/footer/marketing grids + minimal `Open in Vega Packet Decoder →` badge, plus **Embed** iframe snippet copy button in `DecoderWorkbench.tsx`.
+- **3 New Pure-TS Decoders (19 total):** Added `queclink` (`+RESP`/`+BUFF`/`+ACK` + `+SACK`), `tk103` (Coban GPS103/TK103 ASCII + `LOAD`/`ON` ACK), and `meitrack` (`$$<flag><len>` `AAA` reports + `*XX` 8-bit sum checksum) with sanitized fixtures, auto-detection, `llms.txt`, and Vitest tests.
+
 ## 2026-12-31 — Add CLI & npm Package Section on Website
 - **What:** Added `CLI & npm Package` section on `/` (`src/pages/index.astro`) with copyable `npx` and global `npm i -g` commands plus npm, repo, and `github.com/Trishud` org profile chips; added `@Trishud`, `npm CLI`, and `GitHub` footer links (`Layout.astro`); updated `llms.txt.ts` & `llms-full.txt.ts`.
 
