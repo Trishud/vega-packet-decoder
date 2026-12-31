@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { bytesToHex, hexToBytes } from "../lib/bytes";
 import { buildGt06Ack, buildJt808Ack, buildTeltonikaAck, buildWialonAck } from "../lib/tools/ack";
 import { computeAllChecksums } from "../lib/tools/checksum";
@@ -11,7 +11,8 @@ export function ChecksumTool() {
   const [mode, setMode] = useState<"hex" | "ascii">("hex");
   const [input, setInput] = useState("0D 01 03 55 17 21 01 78 96 99 0F 45");
 
-  const res = useMemo(() => computeAllChecksums(input, mode), [input, mode]);
+  const deferredInput = useDeferredValue(input);
+  const res = useMemo(() => computeAllChecksums(deferredInput, mode), [deferredInput, mode]);
 
   return (
     <section className="panel">
@@ -228,7 +229,8 @@ export function FrameSplitterTool() {
   const [raw, setRaw] = useState(
     "78780d0103551721017896990f45f68d0d0a78780a13440604000204279e800d0a7E00020000012345678901007D02F47E",
   );
-  const res = useMemo(() => splitTcpHexStream(raw), [raw]);
+  const deferredRaw = useDeferredValue(raw);
+  const res = useMemo(() => splitTcpHexStream(deferredRaw), [deferredRaw]);
 
   return (
     <section className="panel">

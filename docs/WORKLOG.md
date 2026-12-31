@@ -1,5 +1,10 @@
 # Worklog — trishud-packet-decoder
 
+## 2026-12-31 — Tab-Switch & Main-Thread Performance Polish
+- **What:** Enabled Astro `<ClientRouter />` (View Transitions) and hover prefetch (`prefetchAll: true`) in `astro.config.mjs` / `Layout.astro` so header tab navigation skips full reloads and white flashes; added `Cache-Control: public, max-age=31536000, immutable` for `/_astro/*` in `public/_headers`.
+- **Main-Thread Fixes:** Wrapped `ByteMapPanel.tsx` in `React.memo` with a precomputed `byteOwners` lookup array (`O(1)` per byte instead of `O(N × F)`), memoized `onSelectField` via `useCallback`, debounced `history.replaceState` hash sync (250ms, skip no-op updates), and added `useDeferredValue` for packet decoding (`DecoderWorkbench.tsx`) and stream splitting/checksums (`ToolViews.tsx`).
+- **Verification:** `npm test` (14/14), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (19 pages), live check on `decoder.trishud.com`.
+
 ## 2026-12-31 — Public MIT Launch, Cloudflare Pages & Phase 2 Decoders/Tools
 - **GitHub & Deploy:** Added MIT `LICENSE` (`Copyright (c) 2026 Trishud Enterprises`), redacted internal doc IP mention, reset initial commit author to `Indu Mahto <admin@trishud.com>`, created public repo `Trishud/trishud-packet-decoder` via `trishuddev`, created Cloudflare Pages project `trishud-packet-decoder`, deployed Phase 1 (`8dc1628c.trishud-packet-decoder.pages.dev`), and attached `decoder.trishud.com` CNAME + custom domain.
 - **Phase 2 Decoders (5 new, 11 total):** Added pure-TS decoders for `jt808` (2013/2019 + TLV extras), `concoxv5` (4G `0xA0`/`0xA1`/`0xA4`/`0x94`), `ruptela` (`0x01`/`0x44` + `crc16Kermit`), `wialonips` (v1.1/v2.0 ASCII + CRC-16/IBM), and `jimi` (`0x2C` LBS+WiFi / `0x27` / `0x70`). Split `SAMPLE_PACKETS` into `src/lib/samples.ts` so every module stays `≤ 389 LOC`.

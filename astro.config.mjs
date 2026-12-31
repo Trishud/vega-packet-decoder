@@ -4,6 +4,10 @@ import react from "@astrojs/react";
 export default defineConfig({
   site: "https://decoder.trishud.com",
   output: "static",
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
   integrations: [react()],
   vite: {
     build: {

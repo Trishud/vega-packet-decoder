@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, ExternalLink, MapPin, Share2, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { decodePacket, PROTOCOL_BY_ID, PROTOCOLS, SAMPLE_PACKETS } from "../lib/registry";
 import type { DecodedField, ProtocolId } from "../lib/types";
 import { ByteMapPanel } from "./ByteMapPanel";
@@ -44,16 +44,25 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
     setHydrated(true);
   }, []);
 
-  // Keep shareable hash in sync after hydration
+  // Debounced shareable hash sync (avoids main-thread replaceState churn on long payloads)
   useEffect(() => {
     if (!hydrated || typeof window === "undefined") return;
-    const nextHash = encodeHash(rawInput, proto);
-    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
-    setShareUrl(window.location.href);
+    const timer = window.setTimeout(() => {
+      const nextHash = encodeHash(rawInput, proto);
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+      }
+      setShareUrl(window.location.href);
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [rawInput, proto, hydrated]);
 
-  const outcome = useMemo(() => decodePacket(rawInput, proto), [rawInput, proto]);
+  const deferredInput = useDeferredValue(rawInput);
+  const outcome = useMemo(() => decodePacket(deferredInput, proto), [deferredInput, proto]);
   const packet = outcome.ok ? outcome.packet : null;
+  const handleSelectField = useCallback((key: string) => {
+    setActiveFieldKey((prev) => (prev === key ? null : key));
+  }, []);
 
   const activeField: DecodedField | undefined = useMemo(
     () => packet?.fields.find((f) => f.key === activeFieldKey),
@@ -179,7 +188,7 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
               packet={packet}
               activeField={activeField}
               activeFieldKey={activeFieldKey}
-              onSelectField={setActiveFieldKey}
+              onSelectField={handleSelectField}
             />
           )}
         </div>

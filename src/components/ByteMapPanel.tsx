@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import type { DecodedField, DecodedPacket } from "../lib/types";
 import { CopyButton } from "./CopyButton";
 
@@ -8,14 +9,26 @@ interface Props {
   onSelectField: (key: string) => void;
 }
 
-export function ByteMapPanel({ packet, activeField, activeFieldKey, onSelectField }: Props) {
-  const categoryForByte = (idx: number): { cat: string; key: string } | null => {
-    for (let i = packet.fields.length - 1; i >= 0; i--) {
+export const ByteMapPanel = memo(function ByteMapPanel({
+  packet,
+  activeField,
+  activeFieldKey,
+  onSelectField,
+}: Props) {
+  // Precompute byte -> field owner once per decoded packet (O(1) lookup per cell)
+  const byteOwners = useMemo(() => {
+    if (packet.mode !== "hex" || !packet.rawBytes) return null;
+    const owners: Array<{ cat: string; key: string } | null> = new Array(packet.rawBytes.length).fill(null);
+    for (let i = 0; i < packet.fields.length; i++) {
       const f = packet.fields[i];
-      if (idx >= f.start && idx < f.end) return { cat: f.category, key: f.key };
+      const s = Math.max(0, f.start);
+      const e = Math.min(owners.length, f.end);
+      for (let idx = s; idx < e; idx++) {
+        owners[idx] = { cat: f.category, key: f.key };
+      }
     }
-    return null;
-  };
+    return owners;
+  }, [packet]);
 
   return (
     <section className="panel">
@@ -32,10 +45,10 @@ export function ByteMapPanel({ packet, activeField, activeFieldKey, onSelectFiel
         )}
       </div>
       <div className="panel-body">
-        {packet.mode === "hex" && packet.rawBytes ? (
+        {packet.mode === "hex" && packet.rawBytes && byteOwners ? (
           <div className="bytemap" role="list" aria-label="Hex bytes">
             {packet.rawBytes.map((byte, idx) => {
-              const hit = categoryForByte(idx);
+              const hit = byteOwners[idx];
               const isHi = activeField ? idx >= activeField.start && idx < activeField.end : false;
               return (
                 <button
@@ -91,4 +104,4 @@ export function ByteMapPanel({ packet, activeField, activeFieldKey, onSelectFiel
       </div>
     </section>
   );
-}
+});
