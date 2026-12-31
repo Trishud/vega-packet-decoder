@@ -32,7 +32,7 @@
     "LICENSE"
   ],
   "bin": {
-    "vega-decode": "./dist-cli/vega-decode.mjs"
+    "vega-decode": "dist-cli/vega-decode.mjs"
   },
   "engines": {
     "node": ">=22.12.0"
