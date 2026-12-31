@@ -14,6 +14,7 @@ export const GET: APIRoute = () => {
     `- Full Reference: ${base}/llms-full.txt`,
     `- Sitemap: ${base}/sitemap.xml`,
     "- Source Code (MIT): https://github.com/Trishud/vega-packet-decoder",
+    "- GitHub Organization: https://github.com/Trishud",
     "- npm CLI (`vega-decode`): https://www.npmjs.com/package/vega-packet-decoder (`npx -y -p vega-packet-decoder vega-decode <packet>`)",
     "- Publisher: Trishud Enterprises (https://trishud.com) — Indu Mahto (admin@trishud.com)",
     "",

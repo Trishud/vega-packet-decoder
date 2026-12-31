@@ -46,6 +46,7 @@ export const GET: APIRoute = () => {
     "- VegaGeo API: https://geocode.vegagps.com",
     "- VoltGrid BMS: https://battery.vegagps.com",
     "- Source (MIT): https://github.com/Trishud/vega-packet-decoder",
+    "- GitHub Organization: https://github.com/Trishud",
     "- npm CLI (`vega-decode`): https://www.npmjs.com/package/vega-packet-decoder",
     "- Contact: Indu Mahto (admin@trishud.com)",
     "",
