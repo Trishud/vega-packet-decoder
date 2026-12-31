@@ -1,8 +1,12 @@
 # Worklog — vega-packet-decoder
 
 ## Parked TODOs
-- Optional: relax Cloudflare zone-level AI Crawl Control on `trishud.com` if `GPTBot`/`ClaudeBot` indexing is desired.
-- Optional: publish `vega-decode` to npm (`npm publish`) under Trishud org once ready.
+- Post ready-to-use Show HN / `r/embedded` / `r/IoT` launch announcements once approved.
+
+## 2026-12-31 — npm Publish (`vega-packet-decoder@0.1.0`), Cross-Links & AI Crawler Verification
+- **npm Published:** Logged into `trishud` npm account with 2FA, normalized `bin.vega-decode` (`npm pkg fix`), packed lean `41.8 kB` tarball (`LICENSE`, `README.md`, `dist-cli/vega-decode.mjs`, `package.json`), and published **`vega-packet-decoder@0.1.0`** publicly (`https://www.npmjs.com/package/vega-packet-decoder`).
+- **Cross-Links Live:** Added `decoder.vegagps.com` to `trishud.com` (`trishud-website` `d9dbf26`, Footer + Brand JSON-LD) and `vegagps.com` (`vega-platform` `development` `7354809ea`, Footer + `llms.txt`, synced to `vega-prod`).
+- **AI Crawler Check:** Confirmed Cloudflare `bot_management` on `trishud.com` has `ai_bots_protection: "disabled"` and HTTP `200` for `Googlebot`, `GPTBot`, `ClaudeBot`, and `PerplexityBot` across both `trishud.com` and `decoder.vegagps.com`.
 
 ## 2026-12-31 — Phase 8: Original Roadmap 100% Complete (16 Protocols, BMS Visualizer, Fix Checksum, AIS-140 Cmd)
 - **5 New Pure-TS Decoders (16 total):** Ported `elitech` (45B RCW-800 cold-chain logger), `eview` (`0xAB` TLV personal alarm + `crc16XModem` & `0x7F` ACK), `kingwo` (`*HQ` standard comma & compact `&A` ASCII), `topin` (`0x7878` CRC-free G10/ZX302/WiFi-LBS), and `vmob` (`VM<json>\n`) with byte/char-span highlighting, LE binary readers in `bytes.ts`, smart GT06 vs Topin auto-detection in `registry.ts`, sanitized `samples.ts` vectors, `splitter.ts` support (`elitech`/`eview`), and updated `llms.txt` / `llms-full.txt`.

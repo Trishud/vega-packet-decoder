@@ -50,10 +50,17 @@ npm run deploy      # Cloudflare Pages (manual local deploy, no GitHub Actions)
 ```
 
 ## CLI (`vega-decode`)
+Run directly from npm (published under `trishud`):
+```bash
+npx -y -p vega-packet-decoder vega-decode "78780d0103551721017896990f45f68d0d0a"
+echo '78780a13440604000204279e800d0a' | npx -y -p vega-packet-decoder vega-decode --json
+```
+Or install globally: `npm i -g vega-packet-decoder` → `vega-decode --help`.
+
+Or build from source:
 ```bash
 npm run build:cli
 node dist-cli/vega-decode.mjs "78780d0103551721017896990f45f68d0d0a"
-echo '78780a13440604000204279e800d0a' | node dist-cli/vega-decode.mjs --json
 ```
 
 ## Contact
