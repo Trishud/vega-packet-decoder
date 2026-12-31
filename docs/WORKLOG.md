@@ -5,6 +5,9 @@
 - Optional: relax Cloudflare zone-level AI Crawl Control on `trishud.com` if `GPTBot`/`ClaudeBot` indexing is desired.
 - Optional: publish `src/lib/` pure-TS decoders as `npx vega-decode` CLI / npm package.
 
+## 2026-12-31 — Scrollbar Layout Shift Fix
+- **Fix:** Added `html { scrollbar-gutter: stable; }` in `src/styles/global.css` so switching between tall pages (`/` = 1890px) and viewport-height pages (`/tools/bench/` = 768px) no longer shifts centered layout right when the vertical scrollbar disappears.
+
 ## 2026-12-31 — Desktop & Mobile QA Sweep (Nav Selection, Mobile Header, Tab Isolation, SW Cache)
 - **Root Causes Fixed:**
   1. **Active nav highlight missing on all subpages:** `navLinks` in `Layout.astro` omitted trailing slashes while `[slug].astro`/`[tool].astro` passed trailing-slash `currentPath` — normalized both and updated `navLinks` hrefs to trailing slashes (eliminates 308 redirects on click too). Added `scrollActiveNav()` on `astro:page-load`.

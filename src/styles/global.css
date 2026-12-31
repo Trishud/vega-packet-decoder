@@ -30,6 +30,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+html { scrollbar-gutter: stable; }
 html, body {
   background: var(--bg-canvas);
   color: var(--ink-secondary);
