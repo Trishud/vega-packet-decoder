@@ -16,9 +16,31 @@ interface Props {
 }
 
 const { meta } = Astro.props;
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: `What TCP port and checksum does ${meta.name} use?`,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: `${meta.name} typically runs over ${meta.defaultPorts} and uses ${meta.checksumAlgo}. Frame layout: ${meta.frameFormat}.`,
+      },
+    },
+    {
+      "@type": "Question",
+      name: `Is ${meta.name} packet decoding private?`,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. Vega Packet Decoder executes 100% inside your browser. No pasted IMEIs, coordinates, or payloads are ever uploaded to a server.",
+      },
+    },
+  ],
+};
 ---
 
-<Layout title={`${meta.seoTitle} | Vega Packet Decoder`} description={meta.seoDescription} currentPath={`/${meta.slug}`}>
+<Layout title={`${meta.seoTitle} | Vega Packet Decoder`} description={meta.seoDescription} currentPath={`/${meta.slug}`} jsonLd={faqJsonLd}>
   <div class="page-hero">
     <div>
       <h1>{meta.name} Packet Decoder</h1>

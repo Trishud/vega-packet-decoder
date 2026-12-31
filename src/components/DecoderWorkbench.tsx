@@ -1,9 +1,11 @@
-import { AlertTriangle, CheckCircle2, ExternalLink, MapPin, Share2, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ExternalLink, Share2, Trash2 } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { decodePacket, PROTOCOL_BY_ID, PROTOCOLS, SAMPLE_PACKETS } from "../lib/registry";
 import type { DecodedField, ProtocolId } from "../lib/types";
 import { ByteMapPanel } from "./ByteMapPanel";
 import { CopyButton } from "./CopyButton";
+import { BmsCellPanel, LocationStrip } from "./PacketSummaryPanels";
+import { RecentHistory } from "./RecentHistory";
 
 interface Props {
   initialProtocol?: ProtocolId | "auto";
@@ -63,6 +65,15 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
   const handleSelectField = useCallback((key: string) => {
     setActiveFieldKey((prev) => (prev === key ? null : key));
   }, []);
+  const handleSelectHistory = useCallback((input: string, p: ProtocolId) => {
+    setProto(initialProtocol === "auto" ? "auto" : p);
+    setRawInput(input);
+    setActiveFieldKey(null);
+  }, [initialProtocol]);
+  const latestHistory = useMemo(
+    () => (packet && rawInput.trim() ? { input: rawInput.trim(), protocol: packet.protocol, packetType: packet.packetType } : null),
+    [packet, rawInput],
+  );
 
   const activeField: DecodedField | undefined = useMemo(
     () => packet?.fields.find((f) => f.key === activeFieldKey),
@@ -180,6 +191,7 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
                   {outcome.offset !== undefined ? ` (offset ${outcome.offset})` : ""}
                 </div>
               )}
+              <RecentHistory latest={latestHistory} onSelect={handleSelectHistory} />
             </div>
           </section>
 
@@ -239,83 +251,9 @@ export function DecoderWorkbench({ initialProtocol = "auto" }: Props) {
                   </div>
                 ))}
 
-                {packet.location && (
-                  <div className="stat-strip">
-                    <div className="stat-card">
-                      <div className="stat-label">Coordinates</div>
-                      <div className="stat-val" style={{ fontSize: 12.5 }}>
-                        {packet.location.lat}, {packet.location.lon}
-                      </div>
-                      <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-                        <a
-                          href={`https://www.openstreetmap.org/?mlat=${packet.location.lat}&mlon=${packet.location.lon}#map=15/${packet.location.lat}/${packet.location.lon}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ fontSize: 11.5, color: "var(--accent)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 }}
-                        >
-                          <MapPin size={11} /> OSM <ExternalLink size={10} />
-                        </a>
-                        <a
-                          href={`https://www.google.com/maps?q=${packet.location.lat},${packet.location.lon}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ fontSize: 11.5, color: "var(--accent)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 }}
-                        >
-                          GMaps <ExternalLink size={10} />
-                        </a>
-                      </div>
-                    </div>
-                    {packet.location.speedKmh !== undefined && (
-                      <div className="stat-card">
-                        <div className="stat-label">Speed</div>
-                        <div className="stat-val">{packet.location.speedKmh} km/h</div>
-                      </div>
-                    )}
-                    {packet.location.satellites !== undefined && (
-                      <div className="stat-card">
-                        <div className="stat-label">Satellites</div>
-                        <div className="stat-val">{packet.location.satellites}</div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                {packet.location && <LocationStrip location={packet.location} />}
 
-                {packet.bms && packet.bms.cellsMv.length > 0 && (
-                  <div style={{ marginBottom: 12 }}>
-                    <div className="stat-strip">
-                      <div className="stat-card">
-                        <div className="stat-label">Cell Min</div>
-                        <div className="stat-val">{packet.bms.cellMinMv} mV</div>
-                      </div>
-                      <div className="stat-card">
-                        <div className="stat-label">Cell Max</div>
-                        <div className="stat-val">{packet.bms.cellMaxMv} mV</div>
-                      </div>
-                      <div className="stat-card">
-                        <div className="stat-label">Cell Δ</div>
-                        <div className="stat-val">{packet.bms.cellDiffMv} mV</div>
-                      </div>
-                    </div>
-                    <div className="cell-bars" aria-label="BMS cell voltages bar chart">
-                      {packet.bms.cellsMv.map((mv, i) => {
-                        const min = packet.bms!.cellMinMv ?? mv;
-                        const max = packet.bms!.cellMaxMv ?? mv;
-                        const span = Math.max(20, max - min);
-                        const pct = Math.max(18, Math.min(100, Math.round(((mv - min + span * 0.25) / (span * 1.25)) * 100)));
-                        const cls = mv === min ? "is-min" : mv === max ? "is-max" : "";
-                        return (
-                          <div key={i} className="cell-col">
-                            <span>{mv}</span>
-                            <div className="cell-bar-track">
-                              <div className={`cell-bar-fill ${cls}`} style={{ height: `${pct}%` }} />
-                            </div>
-                            <span style={{ color: "var(--ink-muted)" }}>C{i + 1}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                {packet.bms && <BmsCellPanel bms={packet.bms} />}
 
                 {activeTab === "fields" ? (
                   <div className="table-wrapper" tabIndex={0} role="region" aria-label="Decoded packet fields">

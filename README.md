@@ -17,7 +17,7 @@ Nothing pasted into this app is ever uploaded to a server. Shareable links store
 - **Jointech JT701 E-Lock** — Binary (`$..)`, `0x3D` unescaping) & ASCII (`(..)`)
 - **Jointech JT709A E-Lock (JT808)** — `0x7E..0x7E` with `0x7D` unescaping, XOR BCC & `0x8001` ACK builder
 
-## Mini-Tools (7)
+## Mini-Tools (8)
 - `/tools/checksum` — CRC-ITU, CRC-16/IBM, CRC-16/KERMIT, CRC-16/Modbus, XOR BCC, NMEA/AIS-140 XOR, Daly 8-bit sum, JBD 16-bit checksum
 - `/tools/ack-builder` — Server ACK generator for GT06, Teltonika, JT808/JT709A, and Wialon IPS
 - `/tools/hex-inspector` — ASCII, int8/16/32 (BE/LE), float32, BCD/binary timestamps, and interactive bit flags
@@ -25,6 +25,7 @@ Nothing pasted into this app is ever uploaded to a server. Shareable links store
 - `/tools/coords` — DD ↔ DDM ↔ DMS ↔ GT06/Teltonika scaled `int32` + Haversine distance & bearing
 - `/tools/jt808-escape` — Interactive JT808/JT709A `0x7E` / `0x7D` byte escaper & unescaper with diff table and XOR BCC check
 - `/tools/command-builder` — Downlink command builder for GT06/Concox `0x80`, Teltonika Codec 12, and JT808 `0x8300` text dispatch
+- `/tools/diff` — Byte-by-byte and field-by-field packet diff / compare tool for hex & ASCII frames
 
 ## Commands
 ```bash

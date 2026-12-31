@@ -3,6 +3,7 @@ import { buildGt06Ack, buildJt808Ack, buildTeltonikaAck, buildWialonAck } from "
 import { computeAllChecksums } from "../src/lib/tools/checksum";
 import { buildGt06Command, buildJt808TextCommand, buildTeltonikaCodec12 } from "../src/lib/tools/commandBuilder";
 import { convertCoords, haversineKmAndBearing } from "../src/lib/tools/coords";
+import { diffPackets } from "../src/lib/tools/diff";
 import { inspectHexBytes } from "../src/lib/tools/inspector";
 import { runJt808Escape } from "../src/lib/tools/jt808Escape";
 import { splitTcpHexStream } from "../src/lib/tools/splitter";
@@ -95,6 +96,19 @@ describe("mini-tools", () => {
     if (split.ok) {
       expect(split.frames.map((f) => f.protocol)).toEqual(["gt06", "ruptela", "jt808"]);
       expect(split.frames.every((f) => f.checksumValid)).toBe(true);
+    }
+  });
+
+  it("diffs two packets at both byte and field levels", () => {
+    const res = diffPackets(
+      "78780a13440604000204279e800d0a",
+      "78780a1346050300020428a3d80d0a",
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.mode).toBe("hex");
+      expect(res.changedByteCount).toBeGreaterThan(0);
+      expect(res.fieldDiffs.some((f) => f.key === "voltageLevel" && f.status === "changed")).toBe(true);
     }
   });
 });

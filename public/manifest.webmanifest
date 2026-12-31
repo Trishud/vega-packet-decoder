@@ -1,0 +1,17 @@
+{
+  "name": "Vega Packet Decoder",
+  "short_name": "Vega Decoder",
+  "description": "100% browser-local GPS, AIS-140, Cargo E-Lock & EV BMS packet decoder and telematics utility suite.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafd",
+  "theme_color": "#002467",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

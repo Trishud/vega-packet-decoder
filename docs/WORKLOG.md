@@ -1,5 +1,11 @@
 # Worklog — vega-packet-decoder
 
+## 2026-12-31 — Phase 3: SEO, Packet Diff, PWA Offline Mode & Local History
+- **SEO & Discovery:** Added dynamic `sitemap.xml` (`src/pages/sitemap.xml.ts`), `robots.txt` (`src/pages/robots.txt.ts`), `SoftwareApplication` JSON-LD in `Layout.astro`, and protocol-specific `FAQPage` JSON-LD in `src/pages/[slug].astro`.
+- **Packet Diff Tool (`/tools/diff`):** Added pure-TS `src/lib/tools/diff.ts` and `src/components/DiffToolView.tsx` for byte-by-byte and decoded-field-by-field comparison with changed-only filter and sample presets.
+- **PWA & Local History:** Added `public/manifest.webmanifest` + `public/sw.js` (cache-first `/_astro/*`, network-first HTML with offline fallback) and `RecentHistory.tsx` (`localStorage` last 8 decoded packets, privacy-local only). Extracted `PacketSummaryPanels.tsx` so `DecoderWorkbench.tsx` is ~330 LOC (every module `≤ 398 LOC`).
+- **Verification:** `npm test` (15/15), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (20 pages + sitemap/robots).
+
 ## 2026-12-31 — Repo Rename & Custom Vega SVG Logo Mark
 - **What:** Renamed GitHub repository `Trishud/trishud-packet-decoder` → `Trishud/vega-packet-decoder` (updated local `origin` remote and `package.json` name) and replaced the text `0x` mark with a custom Vega bracket-V SVG logo mark in `public/favicon.svg` and `Layout.astro`.
 - **Verification:** `npm test` (14/14), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (19 pages), live `1366×768` check & screenshot on `decoder.trishud.com`.

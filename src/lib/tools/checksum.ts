@@ -96,6 +96,14 @@ export const MINI_TOOLS: ToolMeta[] = [
     seoTitle: "GPS Downlink Command Builder — GT06 0x80, Teltonika Codec 12 & JT808 0x8300",
     seoDescription: "Generate valid hex server commands for GT06 relay cut/status, Teltonika Codec 12 GPRS commands, and JT808 0x8300 text messages locally in your browser.",
   },
+  {
+    slug: "diff",
+    name: "Packet Diff / Compare",
+    shortName: "Diff",
+    tagline: "Compare two hex or ASCII packets byte-by-byte and field-by-field to spot IO flags, alarm bits, and firmware deltas.",
+    seoTitle: "GPS Packet Diff Tool Online — Compare Hex Frames & Decoded Fields",
+    seoDescription: "Compare two GT06, Teltonika, AIS-140, JT808, or BMS packets side-by-side in your browser with byte-level and field-level delta highlighting.",
+  },
 ];
 
 export function computeAllChecksums(input: string, mode: "hex" | "ascii"): { ok: true; byteCount: number; rows: ChecksumRow[] } | { ok: false; error: string } {

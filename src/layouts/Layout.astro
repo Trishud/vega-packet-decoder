@@ -6,10 +6,28 @@ interface Props {
   title: string;
   description: string;
   currentPath?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { title, description, currentPath = "/" } = Astro.props;
+const { title, description, currentPath = "/", jsonLd } = Astro.props;
 const canonicalUrl = new URL(currentPath, "https://decoder.trishud.com").toString();
+
+const appSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Vega Packet Decoder",
+  url: canonicalUrl,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any (Web Browser)",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  description,
+  publisher: {
+    "@type": "Organization",
+    name: "Trishud Enterprises",
+    url: "https://trishud.com",
+  },
+};
+const ldBlocks = Array.isArray(jsonLd) ? [appSchema, ...jsonLd] : jsonLd ? [appSchema, jsonLd] : [appSchema];
 
 const navLinks = [
   { href: "/", label: "Decoder" },
@@ -22,8 +40,8 @@ const navLinks = [
   { href: "/bms-frame-decoder", label: "BMS" },
   { href: "/tools/checksum", label: "Checksums" },
   { href: "/tools/ack-builder", label: "ACKs" },
-  { href: "/tools/jt808-escape", label: "Escape" },
-  { href: "/tools/command-builder", label: "Commands" },
+  { href: "/tools/diff", label: "Diff" },
+  { href: "/tools/command-builder", label: "Cmds" },
 ];
 ---
 
@@ -36,11 +54,16 @@ const navLinks = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#002467" />
     <meta property="og:site_name" content="Vega Packet Decoder" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
+    {ldBlocks.map((block) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -97,5 +120,10 @@ const navLinks = [
         </div>
       </div>
     </footer>
+    <script is:inline>
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+    </script>
   </body>
 </html>
