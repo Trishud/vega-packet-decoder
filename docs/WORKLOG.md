@@ -1,5 +1,9 @@
 # Worklog — trishud-packet-decoder
 
+## 2026-12-31 — Rebrand to Vega Packet Decoder
+- **What:** Updated header brand, homepage title/H1, `og:site_name`, footer attribution, SEO title suffixes (`| Vega Packet Decoder`), tool back-link chip, CSS comment, README heading, and GitHub repo description to **Vega Packet Decoder** while keeping `decoder.trishud.com`, `Trishud/trishud-packet-decoder`, and Trishud Enterprises (`Indu Mahto`, `admin@trishud.com`) unchanged.
+- **Verification:** `npm test` (14/14), `npm run typecheck` (0 errors, 0 warnings), `npm run build` (19 pages), live check on `decoder.trishud.com`.
+
 ## 2026-12-31 — Tab-Switch & Main-Thread Performance Polish
 - **What:** Enabled Astro `<ClientRouter />` (View Transitions) and hover prefetch (`prefetchAll: true`) in `astro.config.mjs` / `Layout.astro` so header tab navigation skips full reloads and white flashes; added `Cache-Control: public, max-age=31536000, immutable` for `/_astro/*` in `public/_headers`.
 - **Main-Thread Fixes:** Wrapped `ByteMapPanel.tsx` in `React.memo` with a precomputed `byteOwners` lookup array (`O(1)` per byte instead of `O(N × F)`), memoized `onSelectField` via `useCallback`, debounced `history.replaceState` hash sync (250ms, skip no-op updates), and added `useDeferredValue` for packet decoding (`DecoderWorkbench.tsx`) and stream splitting/checksums (`ToolViews.tsx`).
